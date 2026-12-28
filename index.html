@@ -165,6 +165,21 @@ const suit=it=>`${it.io.join('、')}｜${it.lv.map(x=>LN[x]).join('、')}${it.ha
 const setItem=(p,it,v)=>{p.it=it;p.name=it.n;p.pid=it.pid;p.io=it.io;p.lv=it.lv;p.west=it.west;p.hall=it.hall;p.ac=it.ac;p.sizes=it.sizes;p.v=Math.min(v,it.sizes.length-1);p.short=it.n.replace('黃金虎','虎').replace('黑金剛','').replace(/[（(].*/,'')};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const PLANTS=mix(ALL).slice(0,5).map((it,i)=>{const p={id:'s'+i,pos:[[-1.7,5.6],[0,4.7],[1.7,5.6],[-1.7,7.9],[1.7,7.9]][i],hy:[.46,.38,.54,.38,.46][i],use:0};setItem(p,it,Math.random()*it.sizes.length|0);return p});
+/* 跟官網同步：官網的 plants.json 有改（價格、尺寸、現貨／預購、上下架、新品），遊戲打開時就跟著變。
+   抓不到或太慢就用 catalog.js 這份備用的，遊戲照常能玩。*/
+const FEED=fetch(SHOP+'/plants.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null).catch(()=>null);
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+function syncCat(j){const P=j?.plants;if(!j?.success||!Array.isArray(P)||P.length<50)return null;const LV={明亮處:2,間接光:3,半日照:4,全日照:5},seen=new Set,R={add:[],gone:[],price:0,sold:0};
+ for(const p of P){const n=String(p.name||'').trim();if(!n||seen.has(n)||/驚喜包/.test(n))continue;const tg=(p.tags||[]).join(' '),z=[];
+  for(const v of p.variants||[]){if(v.status==='soldout'){R.sold++;continue}const m=/^(\d+)\s*\*\s*(\d+)\s*(.*)$/.exec(String(v.pot_label||v.size_label||'').trim()),a=+v.height_min,b=+v.height_max,c=+v.price;if(!m||!(a>0)||!(b>=a)||!(c>0))continue;z.push([+m[1],+m[2],PT.find(k=>m[3].includes(k.slice(0,2)))||PT[0],a,b,c,'v'+fnv(String(v.variant_id)),v.status==='preorder'?1:0])}
+  const lv=(p.sun||[]).map(x=>LV[x]).filter(Boolean).sort(),io=(p.space||[]).filter(x=>x==='室內'||x==='室外');if(!z.length||!lv.length||!io.length)continue;
+  z.sort((a,b)=>a[3]+a[4]-b[3]-b[4]||a[0]-b[0]);seen.add(n);let it=ALL.find(a=>a.n===n);
+  if(!it){/* 新品：外型先借名字最像的那棵 */let best=0,like=ALL.find(a=>a.m);for(const a of ALL){if(!a.m)continue;let k=0;while(k<n.length&&k<a.n.length&&a.n[a.n.length-1-k]===n[n.length-1-k])k++;if(k>1&&k>best){best=k;like=a}}it={n,ac:false,m:like.m};ALL.push(it);R.add.push(n)}
+  else for(const q of z){const o=it.sizes.find(x=>x[6]===q[6]);if(o&&o[5]!==q[5])R.price++}
+  Object.assign(it,{pid:'p'+fnv(String(p.plant_id)),io,lv,west:/西曬/.test(tg),hall:/室內玄關/.test(tg),sizes:z})}
+ if(seen.size<50)return null;for(let i=ALL.length-1;i>=0;i--)if(!seen.has(ALL[i].n))R.gone.push(ALL.splice(i,1)[0].n);
+ for(const p of PLANTS){const it=ALL.includes(p.it)?p.it:mix(ALL).find(a=>!PLANTS.some(q=>q.it===a));setItem(p,it,Math.min(p.v,it.sizes.length-1))}
+ R.n=ALL.length;R.at=j.generated_at;return R}
 const link=(p,z)=>`${SHOP}/?p=${p.pid}&v=${z[6]}`,nt=n=>'NT$'+n.toLocaleString('en-US');
 </script>
 <script src="lines.js"></script>
@@ -196,6 +211,7 @@ const prog=()=>show(Object.values(gotB).reduce((a,b)=>a+b,0)/tot*60,'開門中')
 const b64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 const getPack=async n=>{const r=await fetch(n+'.json');if(!r.ok)throw Error('讀不到 '+n);const rd=r.body.getReader(),c=[];gotB[n]=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);gotB[n]+=value.length;prog()}return JSON.parse(await new Blob(c).text())};
 const PK=Object.assign({},...await Promise.all(Object.keys(SZ).map(getPack)));show(60,'阿姨在穿背心');await nap();
+const SYNC=syncCat(await Promise.race([FEED,new Promise(r=>setTimeout(r,2500))]));if(SYNC)console.info('已跟官網同步',SYNC);else console.info('用備用植物資料');
 const TX=(n,srgb,rep)=>new Promise((y,no)=>{const u=URL.createObjectURL(new Blob([b64(PK[n+'.webp'])],{type:'image/webp'}));tl.load(u,async t=>{try{await t.image.decode?.()}catch{}t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;URL.revokeObjectURL(u);y(t)},undefined,()=>no(Error('讀不到 '+n)))});
 const GL=n=>new Promise((y,no)=>new GLTFLoader().parse(b64(PK[n+'.glb']),'',y,no));
 const AV=['aunt','w0','w1','w2','w3'],MTX=['concrete','plaster','green','oldwall','quarry','mosaic','fabric','corr','floorwood','crate'];
@@ -607,7 +623,7 @@ function spot(){const p=carry,A=slotAim();if(A.b)return{x:A.b.x,z:A.b.z,y:A.b.y,
 const FC=['#c8202b','#b06a00','#17653a'];
 const okN=()=>PLANTS.filter(p=>stat(p)==='很舒服').length;
 function hud(){const n=okN();$('pls').textContent=`植物 ${n}/${PLANTS.length}`;$('pls').className=n===PLANTS.length?'ok':''}
-$('pls').onclick=()=>{sheet(`<h2>我的植物</h2><p>攤位一次擺五棵，全部 ${ALL.length} 種都能搬出來。</p><ul id="pl">${PLANTS.map((p,i)=>`<li><span>${p.short||p.name}<i>${stat(p)}${zp(p)?'，在'+zp(p).name:''}</i></span>${p===carry?'':`<button class="s2" data-g="${i}">帶我去</button>`}</li>`).join('')}</ul><div class="row"><button class="s2" data-x>繼續玩</button><button id="fnd">找別的植物</button></div><button class="s2" id="rr" style="width:100%;margin-top:8px">隨機換一批上石台</button>`);$('rr').onclick=reroll;$('fnd').onclick=()=>findSheet();
+$('pls').onclick=()=>{sheet(`<h2>我的植物</h2><p>攤位一次擺五棵，全部 ${ALL.length} 種都能搬出來。<br><small>${SYNC?`已跟官網同步（官網資料：${SYNC.at?new Date(SYNC.at).toLocaleDateString('zh-TW'):'最新'}）`:'官網暫時連不上，先用備用資料'}</small></p><ul id="pl">${PLANTS.map((p,i)=>`<li><span>${p.short||p.name}<i>${stat(p)}${zp(p)?'，在'+zp(p).name:''}</i></span>${p===carry?'':`<button class="s2" data-g="${i}">帶我去</button>`}</li>`).join('')}</ul><div class="row"><button class="s2" data-x>繼續玩</button><button id="fnd">找別的植物</button></div><button class="s2" id="rr" style="width:100%;margin-top:8px">隨機換一批上石台</button>`);$('rr').onclick=reroll;$('fnd').onclick=()=>findSheet();
  $('pl').onclick=e=>{const p=PLANTS[e.target.dataset.g];if(!p)return;goTo(p)}};
 $('phb').onclick=()=>phOpen();$('mn').onclick=()=>{$('men').hidden=false};$('mx').onclick=()=>{$('men').hidden=true};
 function check(){hud();if(!won&&!carry&&PLANTS.every(p=>stat(p)==='很舒服')){won=true;setTimeout(()=>{au('win');ach('win');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.25,.06,'triangle'),i*120));sheet(`<h2>阿姨認證，你會種</h2><p>五棵都活得很好。她嘴上不會承認，但她有在笑。</p><div class="row"><button class="s2" data-x>繼續亂玩</button><a class="b" target="_blank" rel="noopener" href="${SHOP}">逛真的植物</a></div>`)},1500)}}
@@ -1207,7 +1223,7 @@ step(.016);show(78,'在搬花盆');await nap();
  ren.setScissorTest(false);ren.shadowMap.autoUpdate=sh;for(const[o,f]of V){o.visible=true;o.frustumCulled=f}}
 ren.render(sc,cam);$('go').disabled=false;$('go').textContent='進去逛';$('shut').style.transform='translateY(-108%)'
 $('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();play=true;$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
-if(location.hash==='#t'){window.G={dv:()=>DIV,TV,RCP,nvPath,nvLos,RECT,tvKey,aimTV,SAY,say,volOf,wl,adopt,isT,tvDraw,phEx,HPP,HP,phWeb,thumbNow,rk:k=>{for(let i=0;i<90&&REEL.k!==k;i++)reelNew()},FALL,leavesOf,cutLeaves,PROPS,WORK,FR,res:()=>RES,hold:()=>held,dress,ARM,EX,reroll,load,act,SLOT,slotAim,slotFits,ALL,bring,topOf,setItem,suit,near,picks,findSheet,qa,goTo,build,T,sun,hemi,can,hands,step,ren,sc,cam,pos,PLANTS,DO,AU,fit,ZONES,walkers,aunt,cat,got,st:()=>({sp:sp&&$('say').innerText,slip,fly:fly.length,eye,B:B.map(b=>b[0]),n:target?.n}),act:n=>{const b=B.find(b=>b[0]===n);if(!b)throw Error(n+' not in '+B.map(b=>b[0]));b[1]()},set:(y,p)=>{yaw=y;pitch=p},shot(){ren.render(sc,REEL?rcam:cam)},reelStep,reelNew,reelGo,reelOff,reel:()=>REEL}}else requestAnimationFrame(frame);
+if(location.hash==='#t'){window.G={SYNC,dv:()=>DIV,TV,RCP,nvPath,nvLos,RECT,tvKey,aimTV,SAY,say,volOf,wl,adopt,isT,tvDraw,phEx,HPP,HP,phWeb,thumbNow,rk:k=>{for(let i=0;i<90&&REEL.k!==k;i++)reelNew()},FALL,leavesOf,cutLeaves,PROPS,WORK,FR,res:()=>RES,hold:()=>held,dress,ARM,EX,reroll,load,act,SLOT,slotAim,slotFits,ALL,bring,topOf,setItem,suit,near,picks,findSheet,qa,goTo,build,T,sun,hemi,can,hands,step,ren,sc,cam,pos,PLANTS,DO,AU,fit,ZONES,walkers,aunt,cat,got,st:()=>({sp:sp&&$('say').innerText,slip,fly:fly.length,eye,B:B.map(b=>b[0]),n:target?.n}),act:n=>{const b=B.find(b=>b[0]===n);if(!b)throw Error(n+' not in '+B.map(b=>b[0]));b[1]()},set:(y,p)=>{yaw=y;pitch=p},shot(){ren.render(sc,REEL?rcam:cam)},reelStep,reelNew,reelGo,reelOff,reel:()=>REEL}}else requestAnimationFrame(frame);
 </script>
 </body>
 </html>
