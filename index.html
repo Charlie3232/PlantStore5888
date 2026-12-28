@@ -595,7 +595,7 @@ function murmur(who,n){if(!ac||mute||ac.state!=='running')return;const i=walkers
 /* 配音檔：voice/<編號>.mp3，對照表是 voice/index.json（角色 → 台詞文字 → 編號；{p} 是植物名稱，* 開頭代表只看結尾）。
    每個人各播各的，所以可以同時講話。台詞改了、或檔案抓不到，就退回手機內建語音。
    換真人錄音：同編號的檔案直接蓋過去 */
-const VOICE_ON=false;/* false＝全部用手機內建語音 */
+const VOICE_ON=true;/* false＝全部用手機內建語音 */
 let VOI=null;const VOB=new Map,VOR=new Map;
 if(VOICE_ON)fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VOI={};for(const w in j){const m=new Map,q=[];for(const[t,id]of Object.entries(j[w])){if(t[0]==='*')q.push(['',t.slice(1),id]);else if(t.includes('{p}')){const[a,b]=t.split('{p}');q.push([a,b,id])}else m.set(t,id)}VOI[w]={m,q}}}).catch(()=>{});
 const voRole=w=>w===aunt?'aunt':w===MY?'me':'w'+walkers.indexOf(w);
@@ -611,7 +611,7 @@ function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.5,.14,.26][ro
 function playVo(i,id){i.st='tts';i.t=0;i.max=est(i.txt)*1.7+4;let dead=0;const back=()=>{if(dead)return;dead=1;if(!SAY.includes(i))return;if(!vo)voices();if(!SS||!vo){i.st='mur';i.t=0;i.max=rdT(i.txt);murmur(i.who,i.txt.length)}else if(!ttsI)speakI(i);else i.st='wait'};const tm=setTimeout(back,1800);
  voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=volOf(i.who);n.connect(g).connect(VB());i.src=n;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
 /* 人聲共用一條線：好幾個人一起講話時自動壓住，不會越疊越大聲 */
-let vbus=null;const VB=()=>{if(!vbus){const c=ac.createDynamicsCompressor(),g=ac.createGain();c.threshold.value=-19;c.knee.value=8;c.ratio.value=8;c.attack.value=.004;c.release.value=.16;g.gain.value=.5;c.connect(g).connect(ac.destination);vbus=c}return vbus};
+let vbus=null;const VB=()=>{if(!vbus){const c=ac.createDynamicsCompressor(),g=ac.createGain();c.threshold.value=-19;c.knee.value=8;c.ratio.value=8;c.attack.value=.004;c.release.value=.16;g.gain.value=.6;c.connect(g).connect(ac.destination);vbus=c}return vbus};
 const voStop=()=>{for(const i of SAY)if(i.src)try{i.src.stop()}catch{}};
 function speakI(i){ttsI=i;i.st='tts';i.t=0;i.max=est(i.txt)*1.7+1.5;try{const a=i.u=new SpeechSynthesisUtterance(i.txt),k=walkers.indexOf(i.who);a.voice=vo;a.lang='zh-TW';a.volume=volOf(i.who);a.pitch=i.who===aunt?.82:i.who===MY?.7:[.55,1.2,.4,1.4][k];a.rate=i.who===aunt?1.18:[1.1,1.2,.85,1.1][k]||1.1;a.onend=a.onerror=()=>{if(ttsI===i)ttsI=null;i.end=Math.min(i.end??9,.3)};SS.speak(a)}catch{ttsI=null;i.st='read';i.max=rdT(i.txt)}}
 function startI(i){i.on=true;i.t=0;i.max=rdT(i.txt);const e=i.el=document.createElement('div'),s=document.createElement('small');s.textContent=i.name;e.append(s,i.txt);$('say').append(e);if(mute){i.st='read';return}ac?.resume();const vid=ac&&voId(i.who,i.txt);if(vid){playVo(i,vid);return}if(!vo)voices();if(!SS||!vo){i.st='mur';murmur(i.who,i.txt.length);return}
