@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>阿姨的花市｜小樣兒園藝</title>
 <meta name="description" content="走進台灣花市，讓小樣兒阿姨幫你挑植物。用手機就能玩，不用下載。小樣兒園藝出品。">
 <meta property="og:type" content="website">
@@ -25,6 +25,8 @@ button,a.b,label.b{font:inherit;font-weight:800;border:0;border-radius:10px;min-
 button:focus-visible,a:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 不讓畫面被放大：按鈕連點、兩指撐開都不行；清單仍可捲動 */
+html,body{touch-action:none}*{touch-action:pan-x pan-y}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #dot{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2.5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 3px #0008}
 #say{position:fixed;inset:0;pointer-events:none}#say>div{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;max-width:min(300px,78vw);padding:10px 14px;border-radius:12px;background:#17201fee;color:#fff;font-weight:800;font-size:18px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .15s}
@@ -48,7 +50,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd43b;outline-offset:2p
 .siz #act,.siz #fix,.siz #joy{visibility:hidden}
 #ph{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;font-size:15px;line-height:1.5;color:#16211c}#ph[hidden]{display:none}
 #ph{padding:calc(4px + env(safe-area-inset-top)) 4px calc(4px + env(safe-area-inset-bottom))}.fr{position:relative;width:100%;max-width:460px;height:100%;border:6px solid #0a0d0c;border-radius:44px;overflow:hidden;box-shadow:0 0 0 2px #5a6d63,0 0 0 100vmax #0d1311}#ph .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;overflow:hidden;padding:40px 0 22px}
-#ph button,#ph a.b{touch-action:manipulation}#ph header{display:flex;align-items:center;gap:4px;height:52px;flex:none;border-bottom:1px solid #e6e6e0;padding:0 8px}#ph header b{font-size:18px}#ph header button{background:none;color:inherit;font-size:32px;line-height:1;width:46px;height:46px;padding:0 0 5px}
+#ph button,#ph a.b{touch-action:pan-x pan-y}#ph header{display:flex;align-items:center;gap:4px;height:52px;flex:none;border-bottom:1px solid #e6e6e0;padding:0 8px}#ph header b{font-size:18px}#ph header button{background:none;color:inherit;font-size:32px;line-height:1;width:46px;height:46px;padding:0 0 5px}
 #ph main{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#ph p{margin:4px 0}
 #ph svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;display:block}#ph .on svg{fill:#e0263c;stroke:#e0263c}#ph [data-rep].on svg{fill:none;stroke:#17653a}
 #ph .av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:14px}
@@ -587,18 +589,29 @@ const SAY=[];let ttsI=null;const isT=w=>SAY.some(i=>i.who===w&&i.on&&(i.st==='tt
 const est=t=>1+t.length*.23,rdT=t=>1.4+t.length*.14;
 /* 含糊的人聲：背景有人在講話，但聽不清楚字 */
 function murmur(who,n){if(!ac||mute||ac.state!=='running')return;const i=walkers.indexOf(who),f0=who===aunt?205:who===MY?125:[112,225,98,240][i]||150,t0=ac.currentTime+.02,g=ac.createGain();g.gain.value=volOf(who)*.19;g.connect(ac.destination);n=Math.min(n,22);const o=ac.createOscillator();o.type='sawtooth';const e=ac.createGain();e.gain.value=0;for(const[k,q,a]of[[0,5,1],[1,8,.55]]){const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=q;const m=ac.createGain();m.gain.value=a;e.connect(b).connect(m).connect(g);for(let j=0;j<n;j++){const v=pick([[720,1250],[460,1900],[320,2300],[500,950],[360,800]])[k];b.frequency.setTargetAtTime(v,t0+j*.19,.03)}}o.connect(e);for(let j=0;j<n;j++){const t=t0+j*.19;o.frequency.setTargetAtTime(f0*(.88+Math.random()*.3),t,.04);e.gain.setTargetAtTime(Math.random()<.1?.02:.5,t,.025);e.gain.setTargetAtTime(.03,t+.12,.03)}e.gain.setTargetAtTime(0,t0+n*.19,.04);o.start(t0);o.stop(t0+n*.19+.3)}
-/* 阿姨的配音檔：voice/<編號>.mp3，對照表是 voice/index.json（台詞文字 → 編號）。
-   台詞改了、或檔案抓不到，就退回手機內建語音。換真人錄音：同編號的檔案直接蓋過去 */
-const VOICE_ON=false;/* 有配音檔放進 voice/ 後改成 true；false＝全部用手機內建語音 */
-let VOI=null,VOS=[];const VOB=new Map;if(VOICE_ON)fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VOI=new Map(Object.entries(j).map(([id,t])=>[t,id]));VOS=[...VOI].filter(([t])=>t[0]==='*').map(([t,id])=>[t.slice(1),id])}).catch(()=>{});
-const voId=t=>VOI&&(VOI.get(t)||VOS.find(([q])=>t.endsWith(q))?.[1]);
-const voGet=id=>{let b=VOB.get(id);if(!b){b=fetch(`voice/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,n)=>ac.decodeAudioData(a,y,n)));b.catch(()=>VOB.delete(id));VOB.set(id,b);if(VOB.size>60)VOB.delete(VOB.keys().next().value)}return b};
-const voWarm=()=>{if(!ac||!VOI||mute)return;for(const k of['hello','ask','touch','thrown','dive','dived','idle'])for(const t of L[k]||[]){const id=voId(t);if(id)voGet(id).catch(()=>{})}};
+/* 配音檔：voice/<編號>.mp3，對照表是 voice/index.json（角色 → 台詞文字 → 編號；{p} 是植物名稱，* 開頭代表只看結尾）。
+   每個人各播各的，所以可以同時講話。台詞改了、或檔案抓不到，就退回手機內建語音。
+   換真人錄音：同編號的檔案直接蓋過去 */
+const VOICE_ON=false;/* false＝全部用手機內建語音 */
+let VOI=null;const VOB=new Map,VOR=new Map;
+if(VOICE_ON)fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VOI={};for(const w in j){const m=new Map,q=[];for(const[t,id]of Object.entries(j[w])){if(t[0]==='*')q.push(['',t.slice(1),id]);else if(t.includes('{p}')){const[a,b]=t.split('{p}');q.push([a,b,id])}else m.set(t,id)}VOI[w]={m,q}}}).catch(()=>{});
+const voRole=w=>w===aunt?'aunt':w===MY?'me':'w'+walkers.indexOf(w);
+const voId=(w,t)=>{const v=VOI?.[voRole(w)];return v&&(v.m.get(t)||v.q.find(([a,b])=>t.length>a.length+b.length&&t.startsWith(a)&&t.endsWith(b))?.[2])};
+const voRaw=id=>{let b=VOR.get(id);if(!b){b=fetch(`voice/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject());b.catch(()=>VOR.delete(id));VOR.set(id,b)}return b};
+const voGet=id=>{let b=VOB.get(id);if(!b){b=voRaw(id).then(a=>new Promise((y,n)=>ac.decodeAudioData(a.slice(0),y,n)));b.catch(()=>VOB.delete(id));VOB.set(id,b);if(VOB.size>40)VOB.delete(VOB.keys().next().value)}return b};
+/* 進場後在背景慢慢把配音抓好：先抓常用的，之後講話就不用等 */
+function voWarm(){if(!ac||!VOI||mute)return;const v=VOI.aunt?.m,q=[];for(const k of['hello','ask','touch','thrown','dive','dived','wet','hit','idle'])for(const t of L[k]||[]){const id=v?.get(t);if(id)q.push(id)}
+ for(const w in VOI)if(w!=='aunt')q.push(...VOI[w].m.values(),...VOI[w].q.map(x=>x[2]));if(v)q.push(...v.values());const u=[...new Set(q)];let n=0;const go=()=>{if(mute||n>=u.length)return;voRaw(u[n++]).catch(()=>{}).then(()=>setTimeout(go,n<30?20:220))};go();go()}
+/* 花市的吵雜聲：很多人在遠處講話，攤位最吵，屋內比較小聲 */
+let crw=null,crT=0;function crowdOn(){if(!VOICE_ON||!ac||crw)return;crw=ac.createGain();crw.gain.value=0;crw.connect(ac.destination);voGet('crowd').then(b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.15;n.loopEnd=Math.min(b.duration-.05,24.15);n.connect(crw);n.start(0,.15)}).catch(()=>{crw=null})}
+function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.5,.14,.26][room(pos.z)]*(SAY.some(i=>i.src)?.6:1),ac.currentTime,.5)}
 function playVo(i,id){i.st='tts';i.t=0;i.max=est(i.txt)*1.7+4;let dead=0;const back=()=>{if(dead)return;dead=1;if(!SAY.includes(i))return;if(!vo)voices();if(!SS||!vo){i.st='mur';i.t=0;i.max=rdT(i.txt);murmur(i.who,i.txt.length)}else if(!ttsI)speakI(i);else i.st='wait'};const tm=setTimeout(back,1800);
- voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=1.15*volOf(i.who);n.connect(g).connect(ac.destination);i.src=n;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
+ voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=volOf(i.who);n.connect(g).connect(VB());i.src=n;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
+/* 人聲共用一條線：好幾個人一起講話時自動壓住，不會越疊越大聲 */
+let vbus=null;const VB=()=>{if(!vbus){const c=ac.createDynamicsCompressor(),g=ac.createGain();c.threshold.value=-19;c.knee.value=8;c.ratio.value=8;c.attack.value=.004;c.release.value=.16;g.gain.value=.5;c.connect(g).connect(ac.destination);vbus=c}return vbus};
 const voStop=()=>{for(const i of SAY)if(i.src)try{i.src.stop()}catch{}};
 function speakI(i){ttsI=i;i.st='tts';i.t=0;i.max=est(i.txt)*1.7+1.5;try{const a=i.u=new SpeechSynthesisUtterance(i.txt),k=walkers.indexOf(i.who);a.voice=vo;a.lang='zh-TW';a.volume=volOf(i.who);a.pitch=i.who===aunt?.82:i.who===MY?.7:[.55,1.2,.4,1.4][k];a.rate=i.who===aunt?1.18:[1.1,1.2,.85,1.1][k]||1.1;a.onend=a.onerror=()=>{if(ttsI===i)ttsI=null;i.end=Math.min(i.end??9,.3)};SS.speak(a)}catch{ttsI=null;i.st='read';i.max=rdT(i.txt)}}
-function startI(i){i.on=true;i.t=0;i.max=rdT(i.txt);const e=i.el=document.createElement('div'),s=document.createElement('small');s.textContent=i.name;e.append(s,i.txt);$('say').append(e);if(mute){i.st='read';return}ac?.resume();const vid=i.who===aunt&&ac&&voId(i.txt);if(vid){playVo(i,vid);return}if(!vo)voices();if(!SS||!vo){i.st='mur';murmur(i.who,i.txt.length);return}
+function startI(i){i.on=true;i.t=0;i.max=rdT(i.txt);const e=i.el=document.createElement('div'),s=document.createElement('small');s.textContent=i.name;e.append(s,i.txt);$('say').append(e);if(mute){i.st='read';return}ac?.resume();const vid=ac&&voId(i.who,i.txt);if(vid){playVo(i,vid);return}if(!vo)voices();if(!SS||!vo){i.st='mur';murmur(i.who,i.txt.length);return}
  if(!ttsI)speakI(i);else if(i.who===aunt||i.who===MY)i.st='wait';else{i.st='mur';murmur(i.who,i.txt.length)}}
 function say(who,name,txt){const i={who,name,txt:txt.split('|')[0],q:null,on:false};for(let k=SAY.length-1;k>=0;k--){const o=SAY[k];if(o.who===who&&(!o.on||o.st==='wait'))dropI(o)}SAY.push(i);if(!SAY.some(o=>o!==i&&o.who===who&&o.on))startI(i);sp=who;idle=0;newI=i}
 let newI=null;function dropI(i){const k=SAY.indexOf(i);if(k<0)return;SAY.splice(k,1);if(i.el){const e=i.el;e.style.opacity=0;setTimeout(()=>e.remove(),180)}if(ttsI===i)ttsI=null}
@@ -694,14 +707,14 @@ float skin=smoothstep(.004,.018,h)*(1.-smoothstep(.12,.15,h)),a=smoothstep(.28,.
 function dress(w){const i=walkers.indexOf(w);w.dy.h.value=Math.random();w.dy.t.value.set(pick(['#ffffff','#c9dcf2','#f2cfc4','#cfe6c9','#f4e3a9','#d8cdf0','#f0b9c4','#9fb7c9']));for(const c of[...w.hat.children]){w.hat.remove(c);c.geometry.dispose()}const r=Math.random();if(i===2?r<.7:i===0?r<.6:r<.45)HATS[i===2?(Math.random()<.65?1:0):i===0?0:2](w.hat);w.hasBag=Math.random()<(i===3?.75:.4);w.bag.visible=w.hasBag;w.pot.clear();w.pot.visible=false;w.age=0;ENV.dirty=1}
 walkers.forEach(dress);
 let ambT=9;const nearP=w=>room(pos.z)===0&&Math.hypot(w.x-pos.x,w.z-pos.z)<6.5,hv=V();
-const calm=()=>!SAY.some(i=>i.who!==aunt&&i.who!==MY)&&!slip&&!busy();
+const calm=()=>SAY.filter(i=>i.who!==aunt&&i.who!==MY).length<(VOI?2:1)&&!slip&&!busy();
 function crowdStep(dt){ambT-=dt;for(const w of walkers){w.age+=dt;w.dn-=dt;const d=w.do;if(w.fall>0||w.rage>0){w.do=null;if(w.fall>0&&w.pot.visible){w.pot.visible=false;w.pot.clear();burst(w.x,.1,w.z,12,SOIL,2,1)}}
-  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=7;const buy=!w.pot.visible&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.pot.clear();w.pot.add(smallPot());w.pot.visible=true;ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
+  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?3.5:7;const buy=!w.pot.visible&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.pot.clear();w.pot.add(smallPot());w.pot.visible=true;ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
    if(d.t<=0){if(w.do===d)w.do=null;w.dn=6+Math.random()*9;w.stop=0}}
   else if(w.dn<0&&w.stop<=0&&w.fall<=0&&play){const o=walkers.find(q=>q!==w&&!q.do&&q.stop<=0&&q.fall<=0&&Math.hypot(q.x-w.x,q.z-w.z)<1.9),p=PLANTS.find(p=>p!==carry&&!p.fly&&Math.abs(p.g.position.z-w.z)<.8&&Math.abs(p.g.position.x-w.x)<2.1);
-   if(o&&Math.random()<.6){const T=6.5;w.do={k:'chat',t:T,T,o,a:1};o.do={k:'chat',t:T,T,o:w};if(ambT<0&&nearP(w)&&calm()){ambT=8;const c=pick(CHAT);say(w,WL[w.i].name,c[0]);qn=[()=>say(o,WL[o.i].name,c[1]),...(c[2]?[()=>say(aunt,'阿姨',c[2])]:[])]}}
+   if(o&&Math.random()<.6){const T=6.5;w.do={k:'chat',t:T,T,o,a:1};o.do={k:'chat',t:T,T,o:w};if(ambT<0&&nearP(w)&&calm()){ambT=VOI?4:8;const c=pick(CHAT);say(w,WL[w.i].name,c[0]);qn=[()=>say(o,WL[o.i].name,c[1]),...(c[2]?[()=>say(aunt,'阿姨',c[2])]:[])]}}
    else if(p){const T=5+Math.random()*2;w.do={k:'look',t:T,T,p}}
-   else if(Math.random()<.4){const T=5+Math.random()*3;w.do={k:'phone',t:T,T};if(ambT<0&&nearP(w)&&calm()&&Math.random()<.6){ambT=7;say(w,WL[w.i].name,pick(PHONE))}}
+   else if(Math.random()<.4){const T=5+Math.random()*3;w.do={k:'phone',t:T,T};if(ambT<0&&nearP(w)&&calm()&&Math.random()<.6){ambT=VOI?3.5:7;say(w,WL[w.i].name,pick(PHONE))}}
    else w.dn=2}
   /* 沒人看到時換一套，像換了一個客人 */
   if(w.age>35&&!w.do&&!isT(w)){hv.set(w.x,1,w.z).applyMatrix4(cam.matrixWorldInverse);if(hv.z>1.5||room(pos.z)!==0)dress(w)}
@@ -1069,7 +1082,7 @@ function acts(){let b=[],n='';if(play&&!busy()&&!DIV){
  B=b;const st=target?.p?'：'+stat(target.p):'';const k=n+st+b.map(a=>a[0]).join();if(k===actKey)return;actKey=k;$('act').innerHTML=(n?`<em>${n}${st}</em>`:'')+b.map((a,i)=>`<button data-i="${i}" class="${a[2]||''}">${a[0]}</button>`).join('');$('fix').hidden=!play||busy()}
 $('act').addEventListener('click',e=>{const a=B[e.target.dataset.i];if(a&&pour<=0&&!ACT)a[1]()});
 $('jp').onclick=()=>DO.jump();$('sq').onclick=()=>DO.squat();$('sh').onclick=()=>DO.shout();
-$('snd').onclick=()=>{mute=!mute;if(!mute&&!ac)audioOn();$('snd').textContent='聲音：'+(mute?'關':'開');if(mute){SS?.cancel();voStop()}if(amb)amb.gain.value=mute?0:.03;ac?.resume()};
+$('snd').onclick=()=>{mute=!mute;if(!mute&&!ac)audioOn();$('snd').textContent='聲音：'+(mute?'關':'開');if(mute){SS?.cancel();voStop()}if(amb)amb.gain.value=mute?0:.03;ac?.resume();if(!mute){voWarm();crowdOn()}};
 $('film').onclick=()=>{$('men').hidden=true;document.body.classList.add('clean');toast('拍片模式：點兩下畫面恢復')};
 
 /* ---- 操作 ---- */
@@ -1253,7 +1266,7 @@ function step(dt){clk+=dt;const by=busy();
  const rk=Math.sin(Math.min(1,reach*2.4)*PI/2);can.rotation.set(-.2*rk,.25,0);can.position.z=-.52-.16*rk;can.position.y=-.31+.05*rk*Math.abs(Math.sin(clk*9));if(canF>0){const k=Math.sin(clamp(canF/2.9,0,1)*PI);can.position.y+=k*.75;can.position.z-=k*.35;can.rotation.z=k*5;can.rotation.x-=k*1.2}phoneStep(dt);if(DIV||RES&&RES.k!=='go'){canR=canT=0;can.visible=false;if(!carry)hands.visible=false;if(DIV)for(const k in ARM)ARM[k].visible=false}
  if(pour>0&&pourT.o){pour-=dt;jetStep(dt)}else if(pour>0){pour-=dt;const k=Math.sin(clamp((1.1-pour)/.35,0,1)*PI/2)*(pour<.2?Math.max(0,pour)/.2:1);can.rotation.set(-.75*k,.25,0);can.updateWorldMatrix(true,false);drops.visible=true;tmp.set(-.02,.12,-.29).applyMatrix4(can.matrixWorld);const g=pourT.g.position,ty=g.y+pourT.h;for(let i=0;i<dn;i++){const t=(i/dn+clk*2.2)%1,j=i*2.4,r=.09*t;dp[i*3]=tmp.x+(g.x-tmp.x)*t+Math.cos(j)*r;dp[i*3+1]=tmp.y+(ty-tmp.y)*t*t+.25*t*(1-t);dp[i*3+2]=tmp.z+(g.z-tmp.z)*t+Math.sin(j)*r}dg.attributes.position.needsUpdate=true;if(pour<=0){drops.visible=false;pourT.cb()}}
  /* 對話框 */
- sayStep(dt);if(!sp&&play&&!by){idle+=dt;if(idle>13){idle=0;if(Math.random()<.55){au('idle');return acts()}const i=PLANTS.findIndex(p=>stat(p)!=='很舒服'&&p!==carry);if(i>=0)au(PLANTS[i].wet<45?PLANTS[i].short+pick(['渴到要報警了。','渴到葉子都在翻白眼了。','跟我託夢說要喝水。','乾到可以拿來點火了。']):tipOf(PLANTS[i]))}}
+ sayStep(dt);if(crw&&(crT-=dt)<0){crT=.3;crowdVol()}if(!sp&&play&&!by){idle+=dt;if(idle>13){idle=0;if(Math.random()<.55){au('idle');return acts()}const i=PLANTS.findIndex(p=>stat(p)!=='很舒服'&&p!==carry);if(i>=0)au(PLANTS[i].wet<45?PLANTS[i].short+pick(['渴到要報警了。','渴到葉子都在翻白眼了。','跟我託夢說要喝水。','乾到可以拿來點火了。']):tipOf(PLANTS[i]))}}
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  ht-=dt;if(ht<0){ht=.4;hud();if(play&&!won)check()}acts();
 }
@@ -1292,7 +1305,10 @@ step(.016);show(78,'在搬花盆');await nap();
  for(let i=0;i<N;i++){const a=V.slice(i*V.length/N|0,(i+1)*V.length/N|0);for(const[o]of a)o.visible=true;ren.render(sc,cam);for(const[o]of a)o.visible=false;show(89+9*(i+1)/N,'快好了');await nap()}
  ren.setScissorTest(false);ren.shadowMap.autoUpdate=sh;for(const[o,f]of V){o.visible=true;o.frustumCulled=f}}
 ren.render(sc,cam);$('go').disabled=false;$('go').textContent='進去逛';$('shut').style.transform='translateY(-108%)'
-$('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();if(VOICE_ON&&!mute&&SS&&vo){/* iPhone：第一句手機語音要在點擊當下播，路人才有聲音 */const u=new SpeechSynthesisUtterance('嗯');u.volume=0;u.lang='zh-TW';SS.speak(u)}play=true;voWarm();$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
+/* iPhone 不理會 viewport 的限制，要自己擋：兩指手勢、連點兩下 */
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
+document.addEventListener('touchmove',v=>{if(v.touches.length>1&&v.cancelable)v.preventDefault()},{passive:false});
+$('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();if(VOICE_ON&&!mute&&SS&&vo){/* iPhone：第一句手機語音要在點擊當下播，路人才有聲音 */const u=new SpeechSynthesisUtterance('嗯');u.volume=0;u.lang='zh-TW';SS.speak(u)}play=true;setTimeout(()=>{voWarm();crowdOn()},300);$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
 if(location.hash==='#t'){window.G={SYNC,dv:()=>DIV,TV,RCP,nvPath,nvLos,RECT,tvKey,aimTV,SAY,say,volOf,wl,adopt,isT,tvDraw,phEx,HPP,HP,phWeb,thumbNow,rk:k=>{for(let i=0;i<90&&REEL.k!==k;i++)reelNew()},FALL,leavesOf,cutLeaves,PROPS,WORK,FR,res:()=>RES,hold:()=>held,dress,ARM,EX,reroll,load,act,SLOT,slotAim,slotFits,ALL,bring,topOf,setItem,suit,near,picks,findSheet,qa,goTo,build,T,sun,hemi,can,hands,step,ren,sc,cam,pos,PLANTS,DO,AU,fit,ZONES,walkers,aunt,cat,got,st:()=>({sp:sp&&$('say').innerText,slip,fly:fly.length,eye,B:B.map(b=>b[0]),n:target?.n}),act:n=>{const b=B.find(b=>b[0]===n);if(!b)throw Error(n+' not in '+B.map(b=>b[0]));b[1]()},set:(y,p)=>{yaw=y;pitch=p},shot(){ren.render(sc,REEL?rcam:cam)},reelStep,reelNew,reelGo,reelOff,reel:()=>REEL}}else requestAnimationFrame(frame);
 </script>
 </body>
