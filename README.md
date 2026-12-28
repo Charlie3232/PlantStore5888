@@ -13,7 +13,6 @@
 | `lines.js` | 台詞 |
 | `catalog.js` | 植物名稱、尺寸、價格、適合環境 |
 | `photo.js` `art.js` `girl.js` | 植物照片、牆上的畫、手機裡的圖 |
-| `voice/` | 阿姨的配音，一句一個 mp3，檔名是台詞編號；`index.json` 是編號和台詞的對照 |
 | `cover.js` | 進場畫面的鐵捲門和字型 |
 | `people.json` `room.json` `motion.json` | 人物、場景、動作 |
 | `og.jpg` | 分享連結時的預覽圖 |
@@ -39,11 +38,9 @@ python3 -m http.server 8000
 - 進場畫面的手寫字型只包含目前用到的字，改文字時要重新產生字型。
 - 這個專案是公開的，不要放密碼、金鑰或客戶資料。
 
-## 換配音
+## 聲音
 
-- 換聲音：用同樣的編號檔名蓋掉 `voice/` 裡的 mp3。
-- 改台詞：`lines.js` 和 `voice/index.json` 的文字要一模一樣才會播配音，對不上就用手機內建語音。
-- 目前是暫時的電腦合成聲音（MediaTek Breeze2-VITS），之後換成真人錄音。
+目前全部用手機內建語音。之後要放配音：把 mp3 放進 `voice/`（檔名是台詞編號，`index.json` 是編號和台詞的對照），再把 `index.html` 的 `VOICE_ON` 改成 `true`。
 
 ## 授權
 
