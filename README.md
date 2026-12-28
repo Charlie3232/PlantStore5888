@@ -40,7 +40,7 @@ python3 -m http.server 8000
 
 ## 聲音
 
-目前全部用手機內建語音。之後要放配音：把 mp3 放進 `voice/`（檔名是台詞編號，`index.json` 是編號和台詞的對照），再把 `index.html` 的 `VOICE_ON` 改成 `true`。
+全部角色都有配音（見下方「配音」）。`index.html` 的 `VOICE_ON` 改成 `false` 可以切回手機內建語音。
 
 ## 授權
 
