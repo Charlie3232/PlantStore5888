@@ -113,15 +113,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd43b;outline-offset:2p
 #start input:checked+span{opacity:1;border-color:#f2c230}
 #start input:focus-visible+span{outline:2px dashed #f6f3e6;outline-offset:2px}
 #start #go{appearance:none;display:block;width:min(100%,300px);min-height:74px;margin:0 auto;padding:0;border:0;border-radius:5px;background:#f2c230;box-shadow:none;color:#1d1a17;font:400 44px/74px "YG Hand","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-stroke:.02em currentColor;opacity:1;cursor:pointer}
-#start #go:disabled{background:none;color:#f6f3e6;font-size:32px;cursor:default}
+#start #go:disabled{background:none;color:#f6f3e6;font-size:29px;cursor:default}
 #start #go:focus-visible{outline:3px solid #f6f3e6;outline-offset:3px}
 .cv-sh{position:absolute;inset:0 0 -6px;background-size:100% auto;background-position:50% 100%;transition:transform .7s cubic-bezier(.3,.1,.2,1);box-shadow:0 14px 26px #0008;will-change:transform}
-.cv-note{position:absolute;left:50%;bottom:46cqh;width:220px;margin-left:-110px;padding:26px 14px 14px;background:#f3eddc;box-shadow:0 1px 1px #0006,2px 7px 10px -3px #0007;transform:rotate(-3deg);color:#1f2b52}
+.cv-note{position:absolute;left:50%;bottom:46cqh;width:220px;margin-left:-110px;padding:26px 14px 14px;background:#f3eddc;box-shadow:0 1px 1px #0006,2px 7px 10px -3px #0007;transform:rotate(-3deg);transform-origin:50% 0;animation:cvsw 2.6s ease-in-out infinite alternate;color:#1f2b52}
+@keyframes cvsw{from{transform:rotate(-4.5deg)}to{transform:rotate(2.5deg)}}
+.cv-note small{display:block;margin-top:6px;font-size:21px;-webkit-text-stroke:.3px currentColor}
 .cv-note:before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:24px;margin-left:-40px;background:#d9c58acc;transform:rotate(2deg)}
 .cv-note b{font-weight:400;font-size:34px;line-height:1.08;-webkit-text-stroke:.7px currentColor}
 .cv-note svg{display:block;width:122px;height:58px;margin:8px auto 0;fill:none;stroke:#b3211f;stroke-width:3.4;stroke-linecap:round}
 .cv-note path{opacity:0}.cv-note path.on{opacity:.9}
-@media(prefers-reduced-motion:reduce){.cv-sh{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.cv-sh{transition:none!important}.cv-note{animation:none}}
 body:before,body:after{content:"";position:fixed;left:0;right:0;height:11vh;background:#000;z-index:4;transform:scaleY(0);transition:transform .3s;pointer-events:none}
 body:before{top:0;transform-origin:top}body:after{bottom:0;transform-origin:bottom}
 body.slo:before,body.slo:after{transform:none}body.slo #top,body.slo #joy,body.slo #phb,body.slo #toast{visibility:hidden}
@@ -146,7 +148,7 @@ body.slo:before,body.slo:after{transform:none}body.slo #top,body.slo #joy,body.s
 <div class="cv-top"><h1>阿姨的<br><span>花市</span></h1><p id="hint">左邊拖曳走路，右邊拖曳轉頭。靠近植物、阿姨、路人、貓或家具，就會出現動作。</p></div>
 <div class="cv-bot"><fieldset><legend>要靜音嗎？</legend><label><input type="radio" name="snd0" value="on" checked><span>不用，開聲音</span></label><label><input type="radio" name="snd0" value="off"><span>要，靜音</span></label></fieldset>
 <button id="go" disabled>開門中…</button></div>
-<div class="cv-sh" id="shut"><div class="cv-note"><b>阿姨在開門<br>等一下啦</b><svg id="tally" viewBox="0 0 122 58" aria-hidden="true"><path d="M6 12 C20 9 34 9 45 8" transform="translate(4 0) rotate(-3 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(4 0) rotate(-3 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(4 0) rotate(-3 26 28)"/><path d="M6 12 C20 9 34 9 45 8" transform="translate(66 2) rotate(1 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(66 2) rotate(1 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(66 2) rotate(1 26 28)"/></svg></div></div></div></div>
+<div class="cv-sh" id="shut"><div class="cv-note"><b>阿姨在開門<br>等一下啦</b><small>第一次會比較久</small><svg id="tally" viewBox="0 0 122 58" aria-hidden="true"><path d="M6 12 C20 9 34 9 45 8" transform="translate(4 0) rotate(-3 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(4 0) rotate(-3 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(4 0) rotate(-3 26 28)"/><path d="M6 12 C20 9 34 9 45 8" transform="translate(66 2) rotate(1 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(66 2) rotate(1 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(66 2) rotate(1 26 28)"/></svg></div></div></div></div>
 <script src="catalog.js"></script>
 <script src="art.js"></script>
 <script src="photo.js"></script>
@@ -187,18 +189,21 @@ const FF='"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",s
 const sign=(txt,bg,fg,w,h,sub)=>tex(512,512*h/w|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=H*(sub?.5:.68);g.font=`900 ${s}px ${FF}`;const k=g.measureText(txt).width;if(k>W*.9)s*=W*.9/k;g.font=`900 ${s}px ${FF}`;g.fillText(txt,W/2,H*(sub?.38:.53));if(sub){g.font=`700 ${H*.24}px ${FF}`;g.fillText(sub,W/2,H*.79)}});
 
 /* ---- 載入素材：場景、人物、動作、光影圖 ---- */
-const tl=new T.TextureLoader(),SZ={"people": 7286993, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);const prog=()=>{const k=Math.min(99,Math.round(Object.values(gotB).reduce((a,b)=>a+b,0)/tot*100));$('go').textContent=`開門中 ${k}%`;$('shut').style.transform=`translateY(${-Math.floor(k/10)*4.2}%)`;[...$('tally').children].forEach((e,i)=>e.classList.toggle('on',i<k/10))};
+const tl=new T.TextureLoader(),SZ={"people": 7286993, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);/* 載入進度 0–100：下載佔 60，其餘是組場景。每做一小段就讓畫面喘口氣，才不會像當機 */
+const show=(k,t)=>{k=Math.min(99,Math.round(k));$('go').textContent=`${t} ${k}%`;$('shut').style.transform=`translateY(${-Math.floor(k/5)*2.3}%)`;[...$('tally').children].forEach((e,i)=>e.classList.toggle('on',i<k/10))};
+const nap=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f));setTimeout(f,90)});
+const prog=()=>show(Object.values(gotB).reduce((a,b)=>a+b,0)/tot*60,'開門中');
 const b64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 const getPack=async n=>{const r=await fetch(n+'.json');if(!r.ok)throw Error('讀不到 '+n);const rd=r.body.getReader(),c=[];gotB[n]=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);gotB[n]+=value.length;prog()}return JSON.parse(await new Blob(c).text())};
-const PK=Object.assign({},...await Promise.all(Object.keys(SZ).map(getPack)));$('go').textContent='阿姨在穿背心…';
-const TX=(n,srgb,rep)=>new Promise((y,no)=>{const u=URL.createObjectURL(new Blob([b64(PK[n+'.webp'])],{type:'image/webp'}));tl.load(u,t=>{t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;URL.revokeObjectURL(u);y(t)},undefined,()=>no(Error('讀不到 '+n)))});
+const PK=Object.assign({},...await Promise.all(Object.keys(SZ).map(getPack)));show(60,'阿姨在穿背心');await nap();
+const TX=(n,srgb,rep)=>new Promise((y,no)=>{const u=URL.createObjectURL(new Blob([b64(PK[n+'.webp'])],{type:'image/webp'}));tl.load(u,async t=>{try{await t.image.decode?.()}catch{}t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;URL.revokeObjectURL(u);y(t)},undefined,()=>no(Error('讀不到 '+n)))});
 const GL=n=>new Promise((y,no)=>new GLTFLoader().parse(b64(PK[n+'.glb']),'',y,no));
 const AV=['aunt','w0','w1','w2','w3'],MTX=['concrete','plaster','green','oldwall','quarry','mosaic','fabric','corr','floorwood','crate'];
 const texP={};for(const k of AV){for(const s of['_body','_head'])texP[k+s]=TX(k+s,1);for(const s of['_body_n','_head_n','_body_r','_head_r'])texP[k+s]=TX(k+s);if(k!=='w2')texP[k+'_op']=TX(k+'_op',1)}
 for(const k of MTX){texP['m_'+k]=TX('m_'+k,1,1);texP['m_'+k+'_n']=TX('m_'+k+'_n',0,1);texP['m_'+k+'_r']=TX('m_'+k+'_r',0,1)}
 texP.aunt_wear=TX('aunt_wear',1);texP.lm=TX('lm');texP.city=TX('city',1);
 const ANIM=PK['anim.json'],EN=PK['env.json'];const [W3,grip,hold,...AVG]=await Promise.all([GL('world'),GL('grip'),GL('hold'),...AV.map(GL)]);
-const TT={};await Promise.all(Object.entries(texP).map(async([k,p])=>TT[k]=await p));
+const TT={};{let n=0;const E=Object.entries(texP);await Promise.all(E.map(async([k,p])=>{TT[k]=await p;show(62+10*++n/E.length,'阿姨在穿背心')}))}await nap();
 {const t=new T.DataTexture(new Uint16Array(b64(EN.b)),EN.w,EN.h,T.RGBAFormat,T.HalfFloatType);t.mapping=T.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(ren);sc.environment=pm.fromEquirectangular(t).texture;pm.dispose()}
 /* ---- 光（只照人、植物和手上的東西；建築的光影是事先算好的） ---- */
 const hemi=new T.HemisphereLight('#fbfdff','#a38f74',1);sc.add(hemi);
@@ -298,6 +303,7 @@ const slotFits=(p,s)=>p.H<=s.gap&&p.r<=.12;
 /* 圓形碰方形 */
 const hit=(o,r)=>{for(const[a,b,c,d]of RECT){const nx=clamp(o.x,a,b),nz=clamp(o.z,c,d);let dx=o.x-nx,dz=o.z-nz,l=Math.hypot(dx,dz);if(l>=r)continue;if(l<1e-4){const e=[[o.x-a+r,-1,0],[b-o.x+r,1,0],[o.z-c+r,0,-1],[d-o.z+r,0,1]].sort((p,q)=>p[0]-q[0])[0];o.x+=e[0]*e[1];o.z+=e[0]*e[2]}else{o.x+=dx/l*(r-l);o.z+=dz/l*(r-l)}}};
 
+show(73,'在叫貓起床');await nap();
 /* ---- 幾何工具 ---- */
 const buf=()=>({p:[],c:[],i:[],u:[]});
 const leafT=tex(256,1024,(g,W,H)=>{g.fillStyle='#e9e9e9';g.fillRect(0,0,W,H);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${Math.random()>.5?255:120},${Math.random()>.5?255:140},120,.05)`;g.fillRect(Math.random()*W,Math.random()*H,3,9)}for(let y=-60;y<H+60;y+=26)for(const s of[-1,1]){g.strokeStyle='rgba(255,255,235,.5)';g.lineWidth=2;g.beginPath();g.moveTo(W/2,y);g.quadraticCurveTo(W/2+s*W*.3,y+22,W/2+s*W*.52,y+62);g.stroke();g.strokeStyle='rgba(40,60,40,.16)';g.lineWidth=5;g.beginPath();g.moveTo(W/2,y+9);g.quadraticCurveTo(W/2+s*W*.3,y+31,W/2+s*W*.52,y+71);g.stroke()}const k=g.createLinearGradient(W*.42,0,W*.58,0);k.addColorStop(0,'rgba(255,255,230,0)');k.addColorStop(.5,'rgba(255,255,235,.95)');k.addColorStop(1,'rgba(255,255,230,0)');g.fillStyle=k;g.fillRect(W*.42,0,W*.16,H)});
@@ -454,6 +460,7 @@ PLANTS.forEach((p,i)=>{Object.assign(p,{g:new T.Group,wet:30,rot:0,burn:0,home:p
 {const m=mesh(new T.BoxGeometry(.66,p.hy,.66),cemM,x,p.hy/2,z);m.rotation.y=(i%4)*PI/2;const e=mesh(new T.PlaneGeometry(1.05,1.05),blobM,x,.011,z,sc,0);e.rotation.x=-PI/2;e.receiveShadow=false}
  p.pud=mesh(new T.CircleGeometry(.62,40),pud,0,.02,0,sc,0);p.pud.rotation.x=-PI/2;p.pud.scale.setScalar(.001);p.fish=goldfish();sc.add(p.fish);p.fish.visible=false});
 
+show(74,'在叫貓起床');await nap();
 /* ---- 攤位背景植物 ---- */
 const EXP=[],EX=[],SMALL=ALL.flatMap(it=>it.sizes.map((z,v)=>({it,v,z})).filter(a=>a.z[0]<=12&&midH(a.z)<=36));
 {const tuft=(n,len,w,el,col)=>{const b=buf();for(let i=0;i<n;i++){const a=i*2.4,e=el+R(-.25,.35),l=len*R(.75,1.15),d=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));leaf(b,[V(0,0,0),d.clone().multiplyScalar(l*.5).add(V(0,l*.12,0)),d.clone().multiplyScalar(l).add(V(0,-l*.12,0))],oval(w),{col,rib:'#cfe0a0',n:6,fold:.3})}return geo(b)};
@@ -475,6 +482,7 @@ EXP.forEach(([x,y,z,s],i)=>{const e={id:'e'+i,ex:true,g:new T.Group,use:0};e.g.p
 {const c=mesh(new T.BoxGeometry(.4,.24,.02),M('#fff',{map:sign('不二價','#fff8d8','#c8202b',.5,.3)}),3.72,.93,5.0);c.rotation.set(-.2,-.5,0)}
 {const red=(t,x,y,w,h)=>mesh(new T.PlaneGeometry(w,h),M('#fff',{roughness:.85,map:tex(256,256*h/w|0,(g,W,H)=>{g.fillStyle='#b9141c';g.fillRect(0,0,W,H);g.strokeStyle='#d9a93a';g.lineWidth=6;g.strokeRect(8,8,W-16,H-16);g.fillStyle='#1b1208';g.textAlign='center';g.textBaseline='middle';const n=t.length,s=Math.min(W*.72,H/n*.86);g.font=`700 ${s}px "Noto Serif TC","Songti TC",serif`;[...t].forEach((c,i)=>g.fillText(c,W/2,H*(i+.54)/n))})}),x,y,1.112,sc,0);
 red('花開富貴',-1.85,1.72,.26,1.06);red('生意興隆',1.85,1.72,.26,1.06)}
+show(75,'在叫貓起床');await nap();
 /* ---- 人物：真人比例模型＋動作捕捉 ---- */
 const CLIP={};{const buf=b64(ANIM.b);for(const h of ANIM.h)CLIP[h.n]={h,buf}}
 function clipFor(n){const{h,buf}=CLIP[n],tr=[];for(const[bn,ty,c,off]of h.t){const w=ty?3:4,q=new Int16Array(buf.slice(off,off+c*w*2)),v=new Float32Array(c*w);const k=1/32767;for(let i=0;i<v.length;i++)v[i]=q[i]*k;const t=new Float32Array(c);for(let i=0;i<c;i++)t[i]=c>1?h.d*i/(c-1):0;tr.push(ty?new T.VectorKeyframeTrack(bn+'.position',t,v):new T.QuaternionKeyframeTrack(bn+'.quaternion',t,v))}return new T.AnimationClip(n,h.d,tr)}
@@ -534,6 +542,7 @@ const PN=110,pim=inst(new T.IcosahedronGeometry(.02,0),M('#fff'),PN,sc,0),PT=[..
 function burst(x,y,z,n,cols,v=2,s=1){for(let i=0;i<n;i++){const p=PT[pi];pim.setColorAt(pi,C(pick(cols)));pi=(pi+1)%PN;Object.assign(p,{x,y,z,vx:(Math.random()-.5)*v,vy:Math.random()*v,vz:(Math.random()-.5)*v,l:2.2+Math.random(),s:s*(.6+Math.random())})}pim.instanceColor.needsUpdate=true}
 const SOIL=['#3a2622','#4d372c','#2a1c19'];
 
+show(76,'在搬花盆');await nap();
 /* ---- 狀態 ---- */
 let play=false,yaw=0,pitch=-.06,carry=null,held=null,target=null,more=false,pour=0,pourT=null,won=false,actKey='',idle=0,eye=1.52,crouch=false,jy=0,vy=0,seat=null,shake=0,slip=null,deals=0;
 const pos=V(0,1.52,9.2),mv={x:0,y:0},keys={},fly=[];
@@ -1035,6 +1044,7 @@ if(matchMedia('(pointer:fine)').matches)$('hint').textContent='WASD 走路，滑
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix();can.scale.setScalar(.8);can.position.set(w<h?.17:.36,-.31,-.52)}
 addEventListener('resize',size);size();
 
+show(77,'在搬花盆');await nap();
 /* ---- 迴圈 ---- */
 const tmp=V(),tm2=V(),W1=C('#fff'),WY=C('#e8d66a'),WB=C('#d99a55');const shed=(p,n)=>{const g=p.g.position;burst(g.x,g.y+p.H*.7,g.z,n,['#a8843c','#7d5a2c','#c9a94a'],1,1.5);noise(.3,2600,.12,false,.4)};let last=0,ht=0,clk=0;
 const room=z=>z>1?0:z>-7?1:2,near2=(a,b)=>((a-b+PI)%(2*PI)+2*PI)%(2*PI)-PI;let led=false,envI=.6,envL=0;const envMs=[];const setEnv=v=>{if(ENV.dirty){envMs.length=0;envL=0;ENV.dirty=0}if(!envMs.length)sc.traverse(o=>{if(o.isMesh||o.isPoints)for(const m of[].concat(o.material))if(m.isMeshStandardMaterial&&!m.lightMap&&!envMs.includes(m)){m.userData.e??=m.envMapIntensity;envMs.push(m)}});if(Math.abs(v-envL)<.004)return;envL=v;for(const m of envMs)m.envMapIntensity=m.userData.e*v};
@@ -1187,7 +1197,15 @@ const aimTV=()=>{const dx=-.95-pos.x,dz=-1.25-pos.z,d=Math.hypot(dx,dz);return p
 function tvKey(k){blip(1900,.03,.05,'square');if(!aimTV()){toast('要對著電視按');return}if(k==='ch'){TV.ch=(TV.ch+1)%4;blip(620,.05,.1,'square',820);if(!sp&&Math.random()<.4)au(TV.ch===3?'tvme':'tvch')}else{TV.on=k==='on';blip(TV.on?300:500,.12,.1,'sine',TV.on?900:160);au(TV.on?'tvon':'tvoff');if(TV.on)ach('tv')}tvDraw()}
 function rcActs(){const near=Math.hypot(pos.x+1.1,pos.z+.95)<2.3;return[...(TV.on?[['轉台',()=>tvKey('ch')],['關電視',()=>tvKey('off'),'s']]:[['開電視',()=>tvKey('on')]]),...(!seat&&Math.hypot(pos.x+4.4,pos.z+1.2)<2.4?[['坐沙發',DO.sofa,'s']]:[]),near?['放回去',()=>{const g=held.g;sc.attach(g);g.scale.setScalar(1);g.position.copy(RC0);g.rotation.set(0,PI/2+.35,0);held=null;full();blip(300,.05,.12,'sine')},'s']:['放下',DO.lay,'s']]}
 TH.push({f:1,pen:.9,n:'電視',x:-.95,z:-1.25,r:5.2,a:()=>[[TV.on?'轉台':'開電視',()=>{toast(RCP.g.position.distanceTo(RC0)<.3?'先拿遙控器，在電視櫃上':'先去找遙控器，你剛剛丟到哪裡了？');au('tvno')}]]});
-step(.016);ren.compile(sc,cam);ren.render(sc,cam);$('go').disabled=false;$('go').textContent='進去逛';$('shut').style.transform='translateY(-108%)'
+step(.016);show(78,'在搬花盆');await nap();
+/* 暖機：貼圖一張張、模型一件件送進顯示卡，不要一口氣塞 */
+{const TS=new Set,ms=[];sc.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image)TS.add(m[k]);if(o.isMesh)ms.push(o)});
+ let n=0,t0=performance.now();for(const t of TS){ren.initTexture(t);n++;if(performance.now()-t0>30){show(78+9*n/TS.size,'在擦招牌');await nap();t0=performance.now()}}
+ show(87,'在開燈');await nap();await Promise.race([ren.compileAsync(sc,cam).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);
+ const V=ms.filter(o=>o.visible).map(o=>[o,o.frustumCulled]),N=8,sh=ren.shadowMap.autoUpdate;for(const[o]of V){o.visible=false;o.frustumCulled=false}ren.shadowMap.autoUpdate=false;ren.setScissorTest(true);ren.setScissor(0,0,4,4);
+ for(let i=0;i<N;i++){const a=V.slice(i*V.length/N|0,(i+1)*V.length/N|0);for(const[o]of a)o.visible=true;ren.render(sc,cam);for(const[o]of a)o.visible=false;show(89+9*(i+1)/N,'快好了');await nap()}
+ ren.setScissorTest(false);ren.shadowMap.autoUpdate=sh;for(const[o,f]of V){o.visible=true;o.frustumCulled=f}}
+ren.render(sc,cam);$('go').disabled=false;$('go').textContent='進去逛';$('shut').style.transform='translateY(-108%)'
 $('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();play=true;$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
 if(location.hash==='#t'){window.G={dv:()=>DIV,TV,RCP,nvPath,nvLos,RECT,tvKey,aimTV,SAY,say,volOf,wl,adopt,isT,tvDraw,phEx,HPP,HP,phWeb,thumbNow,rk:k=>{for(let i=0;i<90&&REEL.k!==k;i++)reelNew()},FALL,leavesOf,cutLeaves,PROPS,WORK,FR,res:()=>RES,hold:()=>held,dress,ARM,EX,reroll,load,act,SLOT,slotAim,slotFits,ALL,bring,topOf,setItem,suit,near,picks,findSheet,qa,goTo,build,T,sun,hemi,can,hands,step,ren,sc,cam,pos,PLANTS,DO,AU,fit,ZONES,walkers,aunt,cat,got,st:()=>({sp:sp&&$('say').innerText,slip,fly:fly.length,eye,B:B.map(b=>b[0]),n:target?.n}),act:n=>{const b=B.find(b=>b[0]===n);if(!b)throw Error(n+' not in '+B.map(b=>b[0]));b[1]()},set:(y,p)=>{yaw=y;pitch=p},shot(){ren.render(sc,REEL?rcam:cam)},reelStep,reelNew,reelGo,reelOff,reel:()=>REEL}}else requestAnimationFrame(frame);
 </script>
