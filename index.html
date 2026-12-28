@@ -1081,6 +1081,13 @@ function acts(){let b=[],n='';if(play&&!busy()&&!DIV){
  if(ACT)b=[];const cut=b.indexOf(0);if(cut>=0)b=more?[...b.slice(cut+1),['返回',()=>{more=false},'s']]:[...b.slice(0,cut),['更多',()=>{more=true},'s']];
  B=b;const st=target?.p?'：'+stat(target.p):'';const k=n+st+b.map(a=>a[0]).join();if(k===actKey)return;actKey=k;$('act').innerHTML=(n?`<em>${n}${st}</em>`:'')+b.map((a,i)=>`<button data-i="${i}" class="${a[2]||''}">${a[0]}</button>`).join('');$('fix').hidden=!play||busy()}
 $('act').addEventListener('click',e=>{const a=B[e.target.dataset.i];if(a&&pour<=0&&!ACT)a[1]()});
+/* 邊走邊按：一根手指按著方向時，手機不會送出第二根手指的 click，所以按鈕自己認觸控。
+   放開時觸發，並吞掉瀏覽器隨後補送的那一次，才不會按一下變兩下 */
+{const GB='#act button,#fix button,#top button,#phb',dn={};let eat=0;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest?.(GB);if(!b)return;const q=b.closest('#act');dn[e.pointerId]={b,x:e.clientX,y:e.clientY,a:q?B[b.dataset.i]:null};b.classList.add('dn')},true);
+const end=e=>{const d=dn[e.pointerId];if(!d)return;delete dn[e.pointerId];d.b.classList.remove('dn');if(e.type!=='pointerup'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>34)return;eat=performance.now()+450;if(d.a){if(pour<=0&&!ACT&&play&&!busy())d.a[1]()}else d.b.click()};
+document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<eat){eat=0;e.stopPropagation();e.preventDefault()}},true)}
 $('jp').onclick=()=>DO.jump();$('sq').onclick=()=>DO.squat();$('sh').onclick=()=>DO.shout();
 $('snd').onclick=()=>{mute=!mute;if(!mute&&!ac)audioOn();$('snd').textContent='聲音：'+(mute?'關':'開');if(mute){SS?.cancel();voStop()}if(amb)amb.gain.value=mute?0:.03;ac?.resume();if(!mute){voWarm();crowdOn()}};
 $('film').onclick=()=>{$('men').hidden=true;document.body.classList.add('clean');toast('拍片模式：點兩下畫面恢復')};
