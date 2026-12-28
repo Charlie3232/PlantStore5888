@@ -1266,12 +1266,12 @@ function catStep(dt){const c=cat,g=c.g;c.mt-=dt;let go=false,yw=g.rotation.y,rol
  g.rotation.set(0,g.rotation.y+near2(yw,g.rotation.y)*Math.min(1,dt*6),0);g.position.set(c.x,0,c.z)}
 /* 走路：照走的距離算步伐。每踩一步身體輕輕往下沉、重心換邊 */
 let wvx=0,wvz=0,wPh=0,wAmp=0,wBob=0,wSway=0,wNod=0;const RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function walkFeel(dt,d){const v=dt>0?d/dt:0,on=jy<=0&&v>.25;wAmp+=((on?Math.min(1.15,.45+v*.22):0)-wAmp)*Math.min(1,dt*(on?8:10));if(on)wPh+=d/(crouch?.5:v>2.8?.86:.68);
- const f=wPh%1;wBob=(Math.sin(f*PI)**.8-.55)*.024;wSway=Math.sin(wPh*PI)*.011;wNod=f<.22?Math.sin(f/.22*PI)*.0025:0;}
+function walkFeel(dt,d){const v=dt>0?d/dt:0,on=jy<=0&&v>.25;wAmp+=((on?Math.min(1.15,.45+v*.22):0)-wAmp)*Math.min(1,dt*(on?8:10));if(on)wPh+=d/(crouch?.5:v>2.2?.8:.66);
+ const f=wPh%1;wBob=(Math.sin(f*PI)**.8-.55)*.016;wSway=Math.sin(wPh*PI)*.007;wNod=f<.22?Math.sin(f/.22*PI)*.0015:0;}
 function step(dt){clk+=dt;const by=busy();
  diveStep(dt);vista(dt);if(play&&!by&&!ACT&&!DIV){let x=mv.x+(keys.KeyD||0)-(keys.KeyA||0),y=mv.y+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0);yaw+=((keys.ArrowLeft||0)-(keys.ArrowRight||0))*dt*1.8;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   if(seat){pos.x=seat.x;pos.z=seat.z;if(l>.6)DO.stand()}else{
-  const sp1=carry?2.1:crouch?1.2:l>.95?3.3:2.4,cy=Math.cos(yaw),sy=Math.sin(yaw),ak=1-Math.exp(-dt*(l>.05?9:13)),x0=pos.x,z0=pos.z;/* 起步和停下有一點慣性 */wvx+=((x*cy+y*sy)*sp1-wvx)*ak;wvz+=((-x*sy+y*cy)*sp1-wvz)*ak;pos.x+=wvx*dt;pos.z+=wvz*dt;hit(pos,.3);
+  const sp1=carry?1.7:crouch?1:l>.95?2.55:1.8,cy=Math.cos(yaw),sy=Math.sin(yaw),ak=1-Math.exp(-dt*(l>.05?9:13)),x0=pos.x,z0=pos.z;/* 起步和停下有一點慣性 */wvx+=((x*cy+y*sy)*sp1-wvx)*ak;wvz+=((-x*sy+y*cy)*sp1-wvz)*ak;pos.x+=wvx*dt;pos.z+=wvz*dt;hit(pos,.3);
   const push=(ox,oz,r)=>{const dx=pos.x-ox,dz=pos.z-oz,d=Math.hypot(dx,dz)||.01;if(d<r){pos.x+=dx/d*(r-d);pos.z+=dz/d*(r-d);return true}};
   for(const p of PLANTS){if(p!==carry&&!p.fly&&!p.slot)push(p.g.position.x,p.g.position.z,.55);push(p.home[0],p.home[1],.6)}push(AU.x,AU.z,.35);
   for(const w of walkers)if(push(w.x,w.z,w.fall>0?.3:.5)&&w.stop<=0){w.stop=2.8;w.rage=1.6;qn=[];cnt('bump');wl(w,'bump')}hit(pos,.3);walkFeel(dt,Math.hypot(pos.x-x0,pos.z-z0))}
