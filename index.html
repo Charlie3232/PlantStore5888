@@ -585,12 +585,21 @@ const SAY=[];let ttsI=null;const isT=w=>SAY.some(i=>i.who===w&&i.on&&(i.st==='tt
 const est=t=>1+t.length*.23,rdT=t=>1.4+t.length*.14;
 /* 含糊的人聲：背景有人在講話，但聽不清楚字 */
 function murmur(who,n){if(!ac||mute||ac.state!=='running')return;const i=walkers.indexOf(who),f0=who===aunt?205:who===MY?125:[112,225,98,240][i]||150,t0=ac.currentTime+.02,g=ac.createGain();g.gain.value=volOf(who)*.19;g.connect(ac.destination);n=Math.min(n,22);const o=ac.createOscillator();o.type='sawtooth';const e=ac.createGain();e.gain.value=0;for(const[k,q,a]of[[0,5,1],[1,8,.55]]){const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=q;const m=ac.createGain();m.gain.value=a;e.connect(b).connect(m).connect(g);for(let j=0;j<n;j++){const v=pick([[720,1250],[460,1900],[320,2300],[500,950],[360,800]])[k];b.frequency.setTargetAtTime(v,t0+j*.19,.03)}}o.connect(e);for(let j=0;j<n;j++){const t=t0+j*.19;o.frequency.setTargetAtTime(f0*(.88+Math.random()*.3),t,.04);e.gain.setTargetAtTime(Math.random()<.1?.02:.5,t,.025);e.gain.setTargetAtTime(.03,t+.12,.03)}e.gain.setTargetAtTime(0,t0+n*.19,.04);o.start(t0);o.stop(t0+n*.19+.3)}
+/* 阿姨的配音檔：voice/<編號>.mp3，對照表是 voice/index.json（台詞文字 → 編號）。
+   台詞改了、或檔案抓不到，就退回手機內建語音。換真人錄音：同編號的檔案直接蓋過去 */
+let VOI=null,VOS=[];const VOB=new Map;fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;VOI=new Map(Object.entries(j).map(([id,t])=>[t,id]));VOS=[...VOI].filter(([t])=>t[0]==='*').map(([t,id])=>[t.slice(1),id])}).catch(()=>{});
+const voId=t=>VOI&&(VOI.get(t)||VOS.find(([q])=>t.endsWith(q))?.[1]);
+const voGet=id=>{let b=VOB.get(id);if(!b){b=fetch(`voice/${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,n)=>ac.decodeAudioData(a,y,n)));b.catch(()=>VOB.delete(id));VOB.set(id,b);if(VOB.size>60)VOB.delete(VOB.keys().next().value)}return b};
+const voWarm=()=>{if(!ac||!VOI||mute)return;for(const k of['hello','ask','touch','thrown','dive','dived','idle'])for(const t of L[k]||[]){const id=voId(t);if(id)voGet(id).catch(()=>{})}};
+function playVo(i,id){i.st='tts';i.t=0;i.max=est(i.txt)*1.7+4;let dead=0;const back=()=>{if(dead)return;dead=1;if(!SAY.includes(i))return;if(!vo)voices();if(!SS||!vo){i.st='mur';i.t=0;i.max=rdT(i.txt);murmur(i.who,i.txt.length)}else if(!ttsI)speakI(i);else i.st='wait'};const tm=setTimeout(back,1800);
+ voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=1.15*volOf(i.who);n.connect(g).connect(ac.destination);i.src=n;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
+const voStop=()=>{for(const i of SAY)if(i.src)try{i.src.stop()}catch{}};
 function speakI(i){ttsI=i;i.st='tts';i.t=0;i.max=est(i.txt)*1.7+1.5;try{const a=i.u=new SpeechSynthesisUtterance(i.txt),k=walkers.indexOf(i.who);a.voice=vo;a.lang='zh-TW';a.volume=volOf(i.who);a.pitch=i.who===aunt?.82:i.who===MY?.7:[.55,1.2,.4,1.4][k];a.rate=i.who===aunt?1.18:[1.1,1.2,.85,1.1][k]||1.1;a.onend=a.onerror=()=>{if(ttsI===i)ttsI=null;i.end=Math.min(i.end??9,.3)};SS.speak(a)}catch{ttsI=null;i.st='read';i.max=rdT(i.txt)}}
-function startI(i){i.on=true;i.t=0;i.max=rdT(i.txt);const e=i.el=document.createElement('div'),s=document.createElement('small');s.textContent=i.name;e.append(s,i.txt);$('say').append(e);if(mute){i.st='read';return}ac?.resume();if(!vo)voices();if(!SS||!vo){i.st='mur';murmur(i.who,i.txt.length);return}
+function startI(i){i.on=true;i.t=0;i.max=rdT(i.txt);const e=i.el=document.createElement('div'),s=document.createElement('small');s.textContent=i.name;e.append(s,i.txt);$('say').append(e);if(mute){i.st='read';return}ac?.resume();const vid=i.who===aunt&&ac&&voId(i.txt);if(vid){playVo(i,vid);return}if(!vo)voices();if(!SS||!vo){i.st='mur';murmur(i.who,i.txt.length);return}
  if(!ttsI)speakI(i);else if(i.who===aunt||i.who===MY)i.st='wait';else{i.st='mur';murmur(i.who,i.txt.length)}}
 function say(who,name,txt){const i={who,name,txt:txt.split('|')[0],q:null,on:false};for(let k=SAY.length-1;k>=0;k--){const o=SAY[k];if(o.who===who&&(!o.on||o.st==='wait'))dropI(o)}SAY.push(i);if(!SAY.some(o=>o!==i&&o.who===who&&o.on))startI(i);sp=who;idle=0;newI=i}
 let newI=null;function dropI(i){const k=SAY.indexOf(i);if(k<0)return;SAY.splice(k,1);if(i.el){const e=i.el;e.style.opacity=0;setTimeout(()=>e.remove(),180)}if(ttsI===i)ttsI=null}
-function sayStop(){for(const i of[...SAY])dropI(i);qn=[];newI=null;sp=null;ttsI=null;SS?.cancel()}
+function sayStop(){voStop();for(const i of[...SAY])dropI(i);qn=[];newI=null;sp=null;ttsI=null;SS?.cancel()}
 const adopt=()=>{if(newI){newI.q=qn;newI=null;qn=[]}else if(qn.length){const l=SAY[SAY.length-1];if(l){(l.q??=[]).push(...qn);qn=[]}else{const f=qn.shift(),r=qn;qn=[];f();if(!qn.length)qn=r;if(newI)adopt()}}};
 function sayStep(dt){adopt();for(const i of[...SAY]){if(!i.on){if(!SAY.some(o=>o!==i&&o.who===i.who&&o.on))startI(i);continue}i.t+=dt;if(i.end!==undefined)i.end-=dt;if(i.st==='wait'){if(!ttsI&&!SAY.some(o=>o!==i&&o.st==='wait'&&o.t>i.t))speakI(i);else if(i.t>7){i.st='read';i.t=0;i.max=1.5}continue}
   if(i.end<=0||i.t>i.max){if(ttsI===i&&i.t>i.max)SS?.cancel();const r=i.q||[];dropI(i);const f=r.shift();if(f){qn=[];f();if(!qn.length)qn=r;adopt()}}}
@@ -1047,7 +1056,7 @@ function acts(){let b=[],n='';if(play&&!busy()&&!DIV){
  B=b;const st=target?.p?'：'+stat(target.p):'';const k=n+st+b.map(a=>a[0]).join();if(k===actKey)return;actKey=k;$('act').innerHTML=(n?`<em>${n}${st}</em>`:'')+b.map((a,i)=>`<button data-i="${i}" class="${a[2]||''}">${a[0]}</button>`).join('');$('fix').hidden=!play||busy()}
 $('act').addEventListener('click',e=>{const a=B[e.target.dataset.i];if(a&&pour<=0&&!ACT)a[1]()});
 $('jp').onclick=()=>DO.jump();$('sq').onclick=()=>DO.squat();$('sh').onclick=()=>DO.shout();
-$('snd').onclick=()=>{mute=!mute;if(!mute&&!ac)audioOn();$('snd').textContent='聲音：'+(mute?'關':'開');if(mute)SS?.cancel();if(amb)amb.gain.value=mute?0:.03;ac?.resume()};
+$('snd').onclick=()=>{mute=!mute;if(!mute&&!ac)audioOn();$('snd').textContent='聲音：'+(mute?'關':'開');if(mute){SS?.cancel();voStop()}if(amb)amb.gain.value=mute?0:.03;ac?.resume()};
 $('film').onclick=()=>{$('men').hidden=true;document.body.classList.add('clean');toast('拍片模式：點兩下畫面恢復')};
 
 /* ---- 操作 ---- */
@@ -1222,7 +1231,7 @@ step(.016);show(78,'在搬花盆');await nap();
  for(let i=0;i<N;i++){const a=V.slice(i*V.length/N|0,(i+1)*V.length/N|0);for(const[o]of a)o.visible=true;ren.render(sc,cam);for(const[o]of a)o.visible=false;show(89+9*(i+1)/N,'快好了');await nap()}
  ren.setScissorTest(false);ren.shadowMap.autoUpdate=sh;for(const[o,f]of V){o.visible=true;o.frustumCulled=f}}
 ren.render(sc,cam);$('go').disabled=false;$('go').textContent='進去逛';$('shut').style.transform='translateY(-108%)'
-$('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();play=true;$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
+$('go').onclick=()=>{if(document.querySelector('[name=snd0][value=off]').checked){mute=true;$('snd').textContent='聲音：關'}else audioOn();voices();play=true;voWarm();$('top').hidden=false;hud();$('start').hidden=true;$('joy').hidden=matchMedia('(pointer:fine)').matches;au('hello')};
 if(location.hash==='#t'){window.G={SYNC,dv:()=>DIV,TV,RCP,nvPath,nvLos,RECT,tvKey,aimTV,SAY,say,volOf,wl,adopt,isT,tvDraw,phEx,HPP,HP,phWeb,thumbNow,rk:k=>{for(let i=0;i<90&&REEL.k!==k;i++)reelNew()},FALL,leavesOf,cutLeaves,PROPS,WORK,FR,res:()=>RES,hold:()=>held,dress,ARM,EX,reroll,load,act,SLOT,slotAim,slotFits,ALL,bring,topOf,setItem,suit,near,picks,findSheet,qa,goTo,build,T,sun,hemi,can,hands,step,ren,sc,cam,pos,PLANTS,DO,AU,fit,ZONES,walkers,aunt,cat,got,st:()=>({sp:sp&&$('say').innerText,slip,fly:fly.length,eye,B:B.map(b=>b[0]),n:target?.n}),act:n=>{const b=B.find(b=>b[0]===n);if(!b)throw Error(n+' not in '+B.map(b=>b[0]));b[1]()},set:(y,p)=>{yaw=y;pitch=p},shot(){ren.render(sc,REEL?rcam:cam)},reelStep,reelNew,reelGo,reelOff,reel:()=>REEL}}else requestAnimationFrame(frame);
 </script>
 </body>
