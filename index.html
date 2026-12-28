@@ -638,7 +638,7 @@ let got=new Set;try{got=new Set(JSON.parse(localStorage.ach||'[]').filter(k=>ACH
 const achN=()=>$('ach').textContent=`成就 ${got.size}/${Object.keys(ACH).length}`;achN();let toastT=0;
 const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;toastT=2.6};
 let ST={};try{ST=JSON.parse(localStorage.cnt||'{}')}catch{}let stD=0;const aq=[];
-const ach=k=>{if(!ACH[k])return;if(!got.has(k)){got.add(k);try{localStorage.ach=JSON.stringify([...got])}catch{}achN();aq.push(ACH[k][0]);achPop();for(const n of[25,60,100])if(got.size>=n&&!got.has('all'+n))ach('all'+n)}cnt('a.'+k)};
+const ach=k=>{if(!ACH[k])return;if(!got.has(k)){got.add(k);try{localStorage.ach=JSON.stringify([...got])}catch{}achN();aq.push(ACH[k][0]);achPop();if(got.size>=39&&!got.has('all39'))ach('all39')}cnt('a.'+k)};
 /* 一次解鎖好幾個時排隊顯示 */
 const achPop=()=>{if(toastT>0||!aq.length)return;toast('解鎖成就：'+aq.shift());[659,880].forEach((f,i)=>setTimeout(()=>blip(f,.18,.05,'triangle'),i*110))};
 /* 計數：cnt 累加次數，cset 收集不同的東西。數到 achieve.js 寫的次數就解鎖 */
@@ -715,12 +715,12 @@ walkers.forEach((w,i)=>{w.g.updateMatrixWorld(true);w.hat=new T.Group;w.bone.Bip
 {vec3 c=sqrt(diffuseColor.rgb);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,s=d/(mx+1e-4),h=0.;if(d>1e-4){h=mx==c.r?mod((c.g-c.b)/d,6.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;h/=6.;}
 float skin=smoothstep(.004,.018,h)*(1.-smoothstep(.12,.15,h)),a=smoothstep(.28,.42,s)*(1.-skin),b=(1.-smoothstep(.10,.2,s))*smoothstep(.12,.3,mx);float h2=fract(h+dyH);vec3 k=clamp(abs(fract(h2+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);c=mix(c,mx*mix(vec3(1.),k,s*.88),a);c*=mix(vec3(1.),dyT,b);diffuseColor.rgb=c*c;}`)}});
  w.dn=4+i*3});
-function dress(w){const i=walkers.indexOf(w);w.dy.h.value=Math.random();w.dy.t.value.set(pick(['#ffffff','#c9dcf2','#f2cfc4','#cfe6c9','#f4e3a9','#d8cdf0','#f0b9c4','#9fb7c9']));for(const c of[...w.hat.children]){w.hat.remove(c);c.geometry.dispose()}const r=Math.random();if(i===2?r<.7:i===0?r<.6:r<.45)HATS[i===2?(Math.random()<.65?1:0):i===0?0:2](w.hat);w.hasBag=Math.random()<(i===3?.75:.4);w.bag.visible=w.hasBag;w.pot.clear();w.pot.visible=false;w.age=0;ENV.dirty=1}
+function dress(w){const i=walkers.indexOf(w);w.dy.h.value=Math.random();w.dy.t.value.set(pick(['#ffffff','#c9dcf2','#f2cfc4','#cfe6c9','#f4e3a9','#d8cdf0','#f0b9c4','#9fb7c9']));for(const c of[...w.hat.children]){w.hat.remove(c);c.geometry.dispose()}const r=Math.random();if(i===2?r<.7:i===0?r<.6:r<.45)HATS[i===2?(Math.random()<.65?1:0):i===0?0:2](w.hat);w.hasBag=Math.random()<(i===3?.75:.4);w.bag.visible=w.hasBag;w.pot.clear();w.pot.visible=w.bought=false;w.age=0;ENV.dirty=1}
 walkers.forEach(dress);
 let ambT=9;const nearP=w=>room(pos.z)===0&&Math.hypot(w.x-pos.x,w.z-pos.z)<6.5,hv=V();
 const calm=()=>SAY.filter(i=>i.who!==aunt&&i.who!==MY).length<(VOI?2:1)&&!slip&&!busy();
 function crowdStep(dt){ambT-=dt;for(const w of walkers){w.age+=dt;w.dn-=dt;const d=w.do;if(w.fall>0||w.rage>0){w.do=null;if(w.fall>0&&w.pot.visible){w.pot.visible=false;w.pot.clear();burst(w.x,.1,w.z,12,SOIL,2,1)}}
-  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?3.5:7;const buy=!w.pot.visible&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.pot.clear();w.pot.add(smallPot());w.pot.visible=true;ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
+  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?3.5:7;const buy=!w.bought&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.bought=w.hasBag=true;/* 裝袋提走，不直接黏在手上 */ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
    if(d.t<=0){if(w.do===d)w.do=null;w.dn=6+Math.random()*9;w.stop=0}}
   else if(w.dn<0&&w.stop<=0&&w.fall<=0&&play){const o=walkers.find(q=>q!==w&&!q.do&&q.stop<=0&&q.fall<=0&&Math.hypot(q.x-w.x,q.z-w.z)<1.9),p=PLANTS.find(p=>p!==carry&&!p.fly&&Math.abs(p.g.position.z-w.z)<.8&&Math.abs(p.g.position.x-w.x)<2.1);
    if(o&&Math.random()<.6){const T=6.5;w.do={k:'chat',t:T,T,o,a:1};o.do={k:'chat',t:T,T,o:w};if(ambT<0&&nearP(w)&&calm()){ambT=VOI?4:8;const c=pick(CHAT);say(w,WL[w.i].name,c[0]);qn=[()=>say(o,WL[o.i].name,c[1]),...(c[2]?[()=>say(aunt,'阿姨',c[2])]:[])]}}
@@ -1264,11 +1264,10 @@ function catStep(dt){const c=cat,g=c.g;c.mt-=dt;let go=false,yw=g.rotation.y,rol
  const k=Math.min(1,dt*8),s=go?Math.sin(c.t)*.55:0;c.l.forEach((l,i)=>l.rotation.x+=((roll?(i<2?-1.2+Math.sin(clk*9+i)*.4:.9):sit&&i>1?-1.1:(i===0||i===3?s:-s))-l.rotation.x)*k);
  c.b.rotation.x+=((sit?-.42:0)-c.b.rotation.x)*k;c.b.rotation.z+=((roll?2.7+Math.sin(clk*3)*.25:0)-c.b.rotation.z)*k;c.b.position.y+=((roll?.3:sit?-.035:0)-c.b.position.y)*k;c.h.rotation.x=sit?.36:0;c.tl.rotation.z=Math.sin(clk*(go?5:2))*.45;
  g.rotation.set(0,g.rotation.y+near2(yw,g.rotation.y)*Math.min(1,dt*6),0);g.position.set(c.x,0,c.z)}
-/* 走路：照走的距離算步伐。每踩一步身體往下沉、重心換邊，腳落地有一聲 */
-let wvx=0,wvz=0,wPh=0,wAmp=0,wBob=0,wSway=0,wNod=0,wFt=0;const RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function foot(){const q=room(pos.z),v=(crouch?.05:.13)+Math.min(.06,wAmp*.05);if(q===1){noise(.07,230,v*1.5,false,.2);noise(.03,1500,v*.35,false,.2)}else if(q===2){noise(.05,900,v*.9,false,.2);noise(.06,190,v,false,.2)}else{noise(.06,320,v*1.2,false,.2);noise(.045,2300,v*.45,false,.3)}}
+/* 走路：照走的距離算步伐。每踩一步身體輕輕往下沉、重心換邊 */
+let wvx=0,wvz=0,wPh=0,wAmp=0,wBob=0,wSway=0,wNod=0;const RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function walkFeel(dt,d){const v=dt>0?d/dt:0,on=jy<=0&&v>.25;wAmp+=((on?Math.min(1.15,.45+v*.22):0)-wAmp)*Math.min(1,dt*(on?8:10));if(on)wPh+=d/(crouch?.5:v>2.8?.86:.68);
- const f=wPh%1;wBob=(Math.sin(f*PI)**.8-.55)*.052;wSway=Math.sin(wPh*PI)*.026;wNod=f<.22?Math.sin(f/.22*PI)*.0065:0;const n=Math.floor(wPh);if(n!==wFt){wFt=n;if(on)foot()}}
+ const f=wPh%1;wBob=(Math.sin(f*PI)**.8-.55)*.024;wSway=Math.sin(wPh*PI)*.011;wNod=f<.22?Math.sin(f/.22*PI)*.0025:0;}
 function step(dt){clk+=dt;const by=busy();
  diveStep(dt);vista(dt);if(play&&!by&&!ACT&&!DIV){let x=mv.x+(keys.KeyD||0)-(keys.KeyA||0),y=mv.y+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0);yaw+=((keys.ArrowLeft||0)-(keys.ArrowRight||0))*dt*1.8;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   if(seat){pos.x=seat.x;pos.z=seat.z;if(l>.6)DO.stand()}else{
