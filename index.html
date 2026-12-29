@@ -651,8 +651,8 @@ const voGet=id=>{let b=VOB.get(id);if(!b){b=voRaw(id).then(a=>new Promise((y,n)=
 function voWarm(){if(!ac||!VOI||mute)return;const v=VOI.aunt?.m,q=[];for(const k of['hello','ask','touch','thrown','dive','dived','wet','hit','idle'])for(const t of L[k]||[]){const id=v?.get(t);if(id)q.push(id)}
  for(const w in VOI)if(w!=='aunt')q.push(...VOI[w].m.values(),...VOI[w].q.map(x=>x[2]));if(v)q.push(...v.values());const u=[...new Set(q)];let n=0;const go=()=>{if(mute||n>=u.length)return;voRaw(u[n++]).catch(()=>{}).then(()=>setTimeout(go,n<30?20:220))};go();go()}
 /* 花市的吵雜聲：很多人在遠處講話，攤位最吵，屋內比較小聲 */
-let crw=null,crT=0;function crowdOn(){if(!VOICE_ON||!ac||crw)return;crw=ac.createGain();crw.gain.value=0;crw.connect(ac.destination);voGet('crowd').then(b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.15;n.loopEnd=Math.min(b.duration-.05,24.15);n.connect(crw);n.start(0,.15)}).catch(()=>{crw=null})}
-function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.16,.06,.09][room(pos.z)]*(SAY.some(i=>i.src)?.45:1),ac.currentTime,.5)}
+let crw=null,crT=0;function crowdOn(){if(!VOICE_ON||!ac||crw)return;crw=ac.createGain();crw.gain.value=0;crw.connect(ac.destination);voGet('crowd2').then(b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.15;n.loopEnd=.15+40;n.connect(crw);n.start(0,.15)}).catch(()=>{crw=null})}
+function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.34,.12,.15][room(pos.z)]*(SAY.some(i=>i.src)?.45:1),ac.currentTime,.5)}
 function playVo(i,id){i.st='tts';i.t=0;i.max=est(i.txt)*1.7+4;let dead=0;const back=()=>{if(dead)return;dead=1;if(!SAY.includes(i))return;if(!vo)voices();if(!SS||!vo){i.st='mur';i.t=0;i.max=rdT(i.txt);murmur(i.who,i.txt.length)}else if(!ttsI)speakI(i);else i.st='wait'};const tm=setTimeout(back,1800);
  voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=volOf(i.who);n.connect(g).connect(VB());i.src=n;i.gn=g;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
 /* 人聲共用一條線：好幾個人一起講話時自動壓住，不會越疊越大聲 */
