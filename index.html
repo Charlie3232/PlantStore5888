@@ -228,7 +228,7 @@ const FF='"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",s
 const sign=(txt,bg,fg,w,h,sub)=>tex(512,512*h/w|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=H*(sub?.5:.68);g.font=`900 ${s}px ${FF}`;const k=g.measureText(txt).width;if(k>W*.9)s*=W*.9/k;g.font=`900 ${s}px ${FF}`;g.fillText(txt,W/2,H*(sub?.38:.53));if(sub){g.font=`700 ${H*.24}px ${FF}`;g.fillText(sub,W/2,H*.79)}});
 
 /* ---- 載入素材：場景、人物、動作、光影圖 ---- */
-const tl=new T.TextureLoader(),SZ={"people": 8070767, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);/* 載入進度 0–100：下載佔 60，其餘是組場景。每做一小段就讓畫面喘口氣，才不會像當機 */
+const tl=new T.TextureLoader(),SZ={"people": 8055767, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);/* 載入進度 0–100：下載佔 60，其餘是組場景。每做一小段就讓畫面喘口氣，才不會像當機 */
 const show=(k,t)=>{k=Math.min(99,Math.round(k));$('go').textContent=`${t} ${k}%`;$('shut').style.transform=`translateY(${-Math.floor(k/5)*2.3}%)`;[...$('tally').children].forEach((e,i)=>e.classList.toggle('on',i<k/10))};
 const nap=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f));setTimeout(f,90)});
 const prog=()=>show(Object.values(gotB).reduce((a,b)=>a+b,0)/tot*60,'開門中');
