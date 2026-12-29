@@ -71,6 +71,7 @@ html,body{touch-action:none}*{touch-action:pan-x pan-y}
 @media (prefers-reduced-motion:reduce){#ph .hit .pop,#rheart.go{animation-duration:.01s}}
 
 #phb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));min-height:46px;padding:0 11px;background:#17201fcc}.phone #phb{display:none}
+.bare #top,.bare #act,.bare #fix,.bare #joy,.bare #phb,.bare #dot,.bare #zone,.bare #say,.bare #toast{opacity:0!important;visibility:hidden;pointer-events:none!important}.bare #act *,.bare #fix *,.bare #top *,.bare #say *{visibility:hidden;pointer-events:none!important}#bdot{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:9px;height:9px;border-radius:50%;background:#fff;opacity:.38;pointer-events:none}.bare #bdot{display:block}#btip{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:#17201fcc;color:#fff;font-weight:800;font-size:15px;opacity:0;pointer-events:none;white-space:nowrap}#btip.go{animation:btip 1.9s}@keyframes btip{0%,70%{opacity:1}100%{opacity:0}}
 #phsb{position:absolute;left:0;right:0;top:0;height:40px;z-index:9;pointer-events:none;color:#16211c}.sb{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 26px;font-size:15px}.sb .cam{position:absolute;left:50%;top:12px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#0a0d0c;box-shadow:0 0 0 2px #23302b}.sb span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.sb em{width:24px;height:12px;border:1.6px solid currentColor;border-radius:4px;background:linear-gradient(90deg,currentColor 67%,#0000 0);background-clip:content-box;padding:1.4px}#ph .sb svg{width:18px;height:12px;fill:currentColor;stroke:none}
 .fr:has(.home) #phsb,.fr:has(.reel) #phsb,.fr:has(.home) #phg,.fr:has(.reel) #phg,.fr:has(.sty) #phsb{color:#fff}#ph #phg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:9;width:170px;height:22px;min-height:0;padding:0;background:none;color:#16211c}#phg::after{content:"";display:block;width:128px;height:5px;border-radius:3px;background:currentColor;margin:8px auto 0}
 #ph .home{background:radial-gradient(120% 60% at 80% 0,#5fa27b,#0000 70%),linear-gradient(170deg,#24694a,#0a2017 75%);padding-left:18px;padding-right:18px}#ph .home .clk{margin-top:3vh;font-size:72px}#ph .home p{margin:6px 0 14px}#ph .wd,#ph .nf{display:flex!important;justify-content:flex-start;align-items:center;gap:13px;width:100%;text-align:left;background:#ffffffe8!important;color:#16211c!important;border-radius:22px;padding:11px!important;height:auto;font-weight:500;font-size:14px;margin-bottom:10px}.wd img{width:76px;height:84px;object-fit:cover;border-radius:14px}.wd small{display:block;color:#53605a;font-size:13px}.wd b,.nf b{display:block;font-size:17px;line-height:1.35}.nf b{font-size:15px}#ph .nf{background:#ffffffcc!important}#ph .nf i{flex:none;width:40px;height:40px;border-radius:11px;overflow:hidden}
@@ -137,7 +138,7 @@ body.slo:before,body.slo:after{transform:none}body.slo #top,body.slo #joy,body.s
 <div id="dot"></div>
 <div id="top" hidden><button id="pls">植物</button><button id="ask">阿姨幫我挑</button><button id="mn">選單</button></div>
 <div id="joy" hidden><i></i></div>
-<div id="say" role="status"></div>
+<div id="say" role="status"></div><i id="bdot"></i><div id="btip">再點一下畫面，按鍵就回來</div>
 <button id="phb" hidden>拿起手機</button><div id="act"></div>
 <div id="zone" hidden></div>
 <div id="fix" hidden><button id="jp">跳</button><button id="sq">蹲</button><button id="sh">喊</button></div>
@@ -148,7 +149,7 @@ body.slo:before,body.slo:after{transform:none}body.slo #top,body.slo #joy,body.s
 <div id="info" class="sheet" hidden></div>
 <script src="cover.js"></script>
 <div id="start"><div class="cv-stg">
-<div class="cv-top"><h1>阿姨的<br><span>花市</span></h1><p id="hint">左邊拖曳走路，右邊拖曳轉頭。靠近植物、阿姨、路人、貓或家具，就會出現動作。</p></div>
+<div class="cv-top"><h1>阿姨的<br><span>花市</span></h1><p id="hint">左邊拖曳走路，右邊拖曳轉頭。靠近植物、阿姨、路人、貓或家具，就會出現動作。點一下空白處，可以收起所有按鍵。</p></div>
 <div class="cv-bot"><fieldset><legend>要靜音嗎？</legend><label><input type="radio" name="snd0" value="on" checked><span>不用，開聲音</span></label><label><input type="radio" name="snd0" value="off"><span>要，靜音</span></label></fieldset>
 <button id="go" disabled>開門中…</button></div>
 <div class="cv-sh" id="shut"><div class="cv-note"><b>阿姨在開門<br>等一下啦</b><small>第一次會比較久</small><svg id="tally" viewBox="0 0 122 58" aria-hidden="true"><path d="M6 12 C20 9 34 9 45 8" transform="translate(4 0) rotate(-3 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(4 0) rotate(-3 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(4 0) rotate(-3 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(4 0) rotate(-3 26 28)"/><path d="M6 12 C20 9 34 9 45 8" transform="translate(66 2) rotate(1 26 28)"/><path d="M26 10 C27 24 26 36 26 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M27 28 C33 26 38 26 42 26" transform="translate(66 2) rotate(1 26 28)"/><path d="M12 27 C13 35 12 42 12 48" transform="translate(66 2) rotate(1 26 28)"/><path d="M3 50 C18 47 34 48 50 46" transform="translate(66 2) rotate(1 26 28)"/></svg></div></div></div></div>
@@ -1162,11 +1163,13 @@ $('snd').onclick=()=>{mute=!mute;if(mute)ach('mute1');if(!mute&&!ac)audioOn();$(
 /* ---- 操作 ---- */
 const cv=$('cv'),pt={};let jid=null;
 cv.addEventListener('pointerdown',e=>{if(!play)return;try{cv.setPointerCapture(e.pointerId)}catch{}ptDown(e.pointerId,e.clientX,e.clientY,e.pointerType!=='mouse')});
-function ptDown(id,x,y,touch){const j=touch&&x<innerWidth*.45&&jid===null;pt[id]={x,y,j};if(j){jid=id;const s=$('joy').style;s.left=x+'px';s.top=y+'px';s.bottom='auto'}}
+function ptDown(id,x,y,touch){const j=touch&&x<innerWidth*.45&&jid===null;pt[id]={x,y,j,x0:x,y0:y,t0:performance.now(),n:Object.keys(pt).length};if(j){jid=id;const s=$('joy').style;s.left=x+'px';s.top=y+'px';s.bottom='auto'}}
 cv.addEventListener('pointermove',e=>ptMove(e));function ptMove(e){const p=pt[e.pointerId];if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(p.j){const l=Math.hypot(dx,dy)||1,k=Math.min(l,50)/l;mv.x=dx*k/50;mv.y=dy*k/50;$('joy').firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}else{yaw-=dx*.0052;pitch=clamp(pitch-dy*.0045,-1.1,.8);p.x=e.clientX;p.y=e.clientY}}
-const up=e=>{const p=pt[e.pointerId];if(!p)return;if(p.j){jid=null;mv.x=mv.y=0;$('joy').firstChild.style.transform=''}delete pt[e.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+/* 點一下空白處：按鍵全部收起來，畫面乾淨好截圖；再點一下回來 */
+let BARE=false,bareN=0;function bare(v){BARE=v;document.body.classList.toggle('bare',v);if(v&&bareN++<2){const e=$('btip');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}if(!v&&!carry&&!held)can.visible=true}
+const up=e=>{const p=pt[e.pointerId];if(!p)return;if(e.type==='pointerup'&&play&&!busy()&&!ACT&&!DIV&&!p.n&&performance.now()-p.t0<240&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&!/siz|phone/.test(document.body.className))bare(!BARE);if(p.j){jid=null;mv.x=mv.y=0;$('joy').firstChild.style.transform=''}delete pt[e.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.code]=1;if(!play||e.repeat||busy())return;if(e.code==='Space'){e.preventDefault();DO.jump()}if(e.code==='KeyC')DO.squat();if(ACT)return;if(e.code==='KeyE'&&B[0]&&pour<=0)B[0][1]();const n=/^Digit([1-9])$/.exec(e.code);if(n&&B[n[1]-1]&&pour<=0)B[n[1]-1][1]()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
-if(matchMedia('(pointer:fine)').matches)$('hint').textContent='WASD 走路，滑鼠拖曳轉頭，空白鍵跳，C 蹲下。靠近東西會出現動作，按 1 到 9 執行。';
+if(matchMedia('(pointer:fine)').matches)$('hint').textContent='WASD 走路，滑鼠拖曳轉頭，空白鍵跳，C 蹲下。靠近東西會出現動作，按 1 到 9 執行。點一下畫面可以收起按鍵。';
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix();can.scale.setScalar(.8);can.position.set(w<h?.17:.36,-.31,-.52)}
 addEventListener('resize',size);size();
 
@@ -1320,7 +1323,7 @@ function arrive(w,G){w.goal=null;w.bk=0;if(G.k==='pass')return;if(G.cat){const c
  const T=G.k==='rest'?5+Math.random()*9:G.k==='sit'?24+Math.random()*26:po==='floor'?15+Math.random()*13:po==='sun'?9+Math.random()*5:po==='drink'?9:po==='pet'?6.5:G.k==='phone'?8+Math.random()*10:G.view?6+Math.random()*7:G.art?8+Math.random()*7:7+Math.random()*7;w.do={k:G.k,t:T,T,p:G.p,f:G.f,po,st:G.st,tv:G.tv,ax:w.x,az:w.z,said:G.p?0:1};if(G.k==='phone')w.do.said=0}
 /* 很偶爾，有人會走過來找你講話 */
 let visitT=32+Math.random()*18,lastV=null;
-function visitStep(dt){if(!play||busy()||DIV||RES||slip||carry||room(pos.z))return;visitT-=dt;if(visitT>0||sp)return;const o=walkers.filter(w=>w!==lastV&&w.fall<=0&&w.rage<=0&&w.do?.k!=='chat'&&!w.do?.st&&w.do?.po!=='floor'&&!(w.su>0)&&Math.hypot(w.x-pos.x,w.z-pos.z)<12);if(!o.length){visitT=6;return}
+function visitStep(dt){if(!play||BARE||busy()||DIV||RES||slip||carry||room(pos.z))return;visitT-=dt;if(visitT>0||sp)return;const o=walkers.filter(w=>w!==lastV&&w.fall<=0&&w.rage<=0&&w.do?.k!=='chat'&&!w.do?.st&&w.do?.po!=='floor'&&!(w.su>0)&&Math.hypot(w.x-pos.x,w.z-pos.z)<12);if(!o.length){visitT=6;return}
  const w=o.sort((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)-Math.hypot(b.x-pos.x,b.z-pos.z))[Math.random()<.7?0:Math.min(1,o.length-1)];lastV=w;w.do=null;w.stop=0;w.txg=false;w.P=null;w.nt=0;w.goal={k:'come',x:pos.x,z:pos.z};visitT=85+Math.random()*75}
 function askYou(w){w.goal=null;if(!w.ab?.length)w.ab=mix(ASK[w.i].map((_,i)=>i));w.do={k:'ask',t:16,T:16,c:ASK[w.i][w.ab.pop()],wait:0}}
 const asker=()=>walkers.find(w=>w.do?.k==='ask'&&w.do.on&&!w.do.re&&Math.hypot(w.x-pos.x,w.z-pos.z)<3);
@@ -1504,7 +1507,7 @@ function step(dt){clk+=dt;const by=busy();
  /* 對話框 */
  sayStep(dt);if(crw&&(crT-=dt)<0){crT=.3;crowdVol()}if(!sp&&play&&!by){idle+=dt;if(idle>nagW){idle=0;nag();return acts()}}
  if(toastT>0&&(toastT-=dt)<=0){$('toast').hidden=true;achPop()}
- achStep(dt);ht-=dt;if(ht<0){ht=.4;hud();if(play&&!won)check()}acts();
+ if(BARE){can.visible=false;ring.visible=false}achStep(dt);ht-=dt;if(ht<0){ht=.4;hud();if(play&&!won)check()}acts();
 }
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(REEL)reelStep(dt);else step(dt);ren.render(sc,REEL?rcam:cam)}
 /* 改版時保留進度 */
