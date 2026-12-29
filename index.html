@@ -206,6 +206,7 @@ const link=(p,z)=>`${SHOP}/?p=${p.pid}&v=${z[6]}`,nt=n=>'NT$'+n.toLocaleString('
 <script src="achieve.js"></script>
 <script src="looks.js"></script>
 <script src="outfits.js"></script>
+<script src="aunt2.js"></script>
 <script type="module">
 import * as T from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -227,7 +228,7 @@ const FF='"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",s
 const sign=(txt,bg,fg,w,h,sub)=>tex(512,512*h/w|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=H*(sub?.5:.68);g.font=`900 ${s}px ${FF}`;const k=g.measureText(txt).width;if(k>W*.9)s*=W*.9/k;g.font=`900 ${s}px ${FF}`;g.fillText(txt,W/2,H*(sub?.38:.53));if(sub){g.font=`700 ${H*.24}px ${FF}`;g.fillText(sub,W/2,H*.79)}});
 
 /* ---- 載入素材：場景、人物、動作、光影圖 ---- */
-const tl=new T.TextureLoader(),SZ={"people": 7286993, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);/* 載入進度 0–100：下載佔 60，其餘是組場景。每做一小段就讓畫面喘口氣，才不會像當機 */
+const tl=new T.TextureLoader(),SZ={"people": 8070767, "room": 4028468, "motion": 1284689},gotB={};const tot=Object.values(SZ).reduce((a,b)=>a+b);/* 載入進度 0–100：下載佔 60，其餘是組場景。每做一小段就讓畫面喘口氣，才不會像當機 */
 const show=(k,t)=>{k=Math.min(99,Math.round(k));$('go').textContent=`${t} ${k}%`;$('shut').style.transform=`translateY(${-Math.floor(k/5)*2.3}%)`;[...$('tally').children].forEach((e,i)=>e.classList.toggle('on',i<k/10))};
 const nap=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f));setTimeout(f,90)});
 const prog=()=>show(Object.values(gotB).reduce((a,b)=>a+b,0)/tot*60,'開門中');
@@ -240,7 +241,7 @@ const GL=n=>new Promise((y,no)=>new GLTFLoader().parse(b64(PK[n+'.glb']),'',y,no
 const AV=['aunt','w0','w1','w2','w3'],MTX=['concrete','plaster','green','oldwall','quarry','mosaic','fabric','corr','floorwood','crate'];
 const texP={};for(const k of AV){for(const s of['_body','_head'])texP[k+s]=TX(k+s,1);for(const s of['_body_n','_head_n','_body_r','_head_r'])texP[k+s]=TX(k+s);if(k!=='w2')texP[k+'_op']=TX(k+'_op',1)}
 for(const k of MTX){texP['m_'+k]=TX('m_'+k,1,1);texP['m_'+k+'_n']=TX('m_'+k+'_n',0,1);texP['m_'+k+'_r']=TX('m_'+k+'_r',0,1)}
-texP.aunt_wear=TX('aunt_wear',1);texP.lm=TX('lm');texP.city=TX('city',1);
+texP.aunt_wear=TX('aunt_wear',1);if(PK['a2.json'])for(const k of['a2_let','a2_h0','a2_h1','a2_h2'])texP[k]=TX(k,1);texP.lm=TX('lm');texP.city=TX('city',1);
 const ANIM=PK['anim.json'],EN=PK['env.json'];const [W3,grip,hold,...AVG]=await Promise.all([GL('world'),GL('grip'),GL('hold'),...AV.map(GL)]);
 const TT={};{let n=0;const E=Object.entries(texP);await Promise.all(E.map(async([k,p])=>{TT[k]=await p;show(62+10*++n/E.length,'阿姨在穿背心')}))}await nap();
 {const t=new T.DataTexture(new Uint16Array(b64(EN.b)),EN.w,EN.h,T.RGBAFormat,T.HalfFloatType);t.mapping=T.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(ren);sc.environment=pm.fromEquirectangular(t).texture;pm.dispose()}
@@ -566,7 +567,8 @@ const aunt=actor(0,'f',.98),AU={sp:0,x:.28,z:7.2,t:0,go:false,stuck:0,gr:15};aun
  {const[g,done]=at('Bip01_Neck');const C=new T.CatmullRomCurve3([[-.1,-.192,.178],[-.098,-.15,.172],[-.093,-.1,.154],[-.086,-.035,.108],[-.068,.022,.034],[0,.042,-.052],[.068,.022,.034],[.086,-.035,.108],[.093,-.1,.154],[.098,-.15,.172],[.099,-.176,.176]].map(a=>V(...a))),n=70,m=8,P=[],U=[],I=[];for(let i=0;i<=n;i++){const t=i/n,p=C.getPointAt(t),d=C.getTangentAt(t),o=V(p.x*.9,.02+Math.abs(p.y)*.1,p.z+.012);{const e=clamp((-p.y-.02)/.11,0,1),k=e*e*(3-2*e);o.y=.07;o.normalize().lerp(V(p.x*1.2,.25,1).normalize(),k)}o.addScaledVector(d,-o.dot(d)).normalize();const w=d.clone().cross(o).normalize(),hw=.026+.007*Math.min(1,Math.abs(t-.5)*2.4);for(let j=0;j<=m;j++){const a=j/m*2-1,q=p.clone().addScaledVector(w,a*hw).addScaledVector(o,.007*Math.cos(a*PI*1.5)*.6-.006*a*a);P.push(q.x,q.y,q.z);U.push(j/m,t);if(i<n&&j<m){const k=i*(m+1)+j;I.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}}}const G=new T.BufferGeometry;G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();
   mesh(G,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:1,map:tex(64,512,(c,w,h)=>{c.fillStyle='#d0141f';c.fillRect(0,0,w,h);for(let i=0;i<2600;i++){c.fillStyle=Math.random()<.5?'#bd0f1a':'#de2a33';c.fillRect(Math.random()*w,Math.random()*h,2,2)}c.fillStyle='#ffd23c';for(const y of[14,22,h-26,h-18])c.fillRect(0,y,w,4)})}),0,0,0,g);done()}
  /* 霹靂腰包 */
- {const[g,done]=at('Bip01_Pelvis');g.position.y+=.022;const k=M('#1f2a44',{roughness:.7}),s=new T.Shape;s.moveTo(-.07,0);s.quadraticCurveTo(-.085,.05,-.06,.062);s.lineTo(.06,.062);s.quadraticCurveTo(.085,.05,.07,0);s.quadraticCurveTo(0,-.03,-.07,0);mesh(new T.ExtrudeGeometry(s,{depth:.03,bevelThickness:.012,bevelSize:.01,bevelSegments:4,curveSegments:12}),k,0,-.028,.148,g);mesh(new T.BoxGeometry(.1,.004,.004),M('#d9dde2',{metalness:.9,roughness:.3}),0,.018,.19,g,0);const st=mesh(new T.CylinderGeometry(1,1,.026,44,1,true),new T.MeshStandardMaterial({color:'#1f2a44',roughness:.7,side:T.DoubleSide}),0,.0,-.024,g);st.scale.set(.21,1,.183);done()}}
+ {const[g,done]=at('Bip01_Pelvis');g.position.y+=.022;const k=M('#1f2a44',{roughness:.7}),s=new T.Shape;s.moveTo(-.07,0);s.quadraticCurveTo(-.085,.05,-.06,.062);s.lineTo(.06,.062);s.quadraticCurveTo(.085,.05,.07,0);s.quadraticCurveTo(0,-.03,-.07,0);mesh(new T.ExtrudeGeometry(s,{depth:.03,bevelThickness:.012,bevelSize:.01,bevelSegments:4,curveSegments:12}),k,0,-.028,.148,g);mesh(new T.BoxGeometry(.1,.004,.004),M('#d9dde2',{metalness:.9,roughness:.3}),0,.018,.19,g,0);const st=mesh(new T.CylinderGeometry(1,1,.026,44,1,true),new T.MeshStandardMaterial({color:'#1f2a44',roughness:.7,side:T.DoubleSide}),0,.0,-.024,g);st.scale.set(.21,1,.183);done()}
+ if(PK['a2.json'])AUNT2(T,aunt,TT,PK['a2.json'])}
 
 const DNS=cloneS(AVG[1].scene);/* 樓下路人用的身體，要在人物穿戴東西之前先複製 */
 const walkers=[{x:-2.9,z:3,d:1,v:.95,i:1,s:'m',h:1},{x:2.2,z:8,d:-1,v:1.1,i:2,s:'f',h:.96},{x:-2.7,z:9,d:-1,v:.62,i:3,s:'m',h:.96},{x:.95,z:2.4,d:1,v:1.0,i:4,s:'f',h:.95}].map(o=>Object.assign(actor(o.i,o.s,o.h),{x:o.x,z:o.z,d:o.d,v:o.v,stop:0}));
@@ -1100,7 +1102,7 @@ const DO={
  talk(p){p.shk=.3;ach('talk');me('talk',()=>au('talk'))},
  deal(){if(++deals===3)ach('deal');me('deal',()=>au('deal'))},
  praise(){AU.mad=0;me('praise',()=>au('praise'))},age(){mad(1);me('age',()=>au('age'))},drink(){AU.mad=0;me('drink',()=>au('drink'))},
- massage(){if(ACT)return;AU.mad=0;AU.pt=0;AU.back=4.3;const d=()=>{const x=pos.x-AU.x,z=pos.z-AU.z,l=Math.hypot(x,z)||1;return V(AU.x+x/l*.12,1.27,AU.z+z/l*.12)};act('massage',4.3,d,.62,{end(){AU.back=0;au('massage2')}});ach('back');setTimeout(()=>au('massage'),1100)},
+ massage(){if(ACT)return;AU.mad=0;AU.pt=0;AU.back=4.3;const d=()=>{const x=pos.x-AU.x,z=pos.z-AU.z,l=Math.hypot(x,z)||1;return V(AU.x+x/l*.2,1.13,AU.z+z/l*.12)};act('massage',4.3,d,.62,{end(){AU.back=0;au('massage2')}});ach('back');setTimeout(()=>au('massage'),1100)},
  wetA(){jetOn(aunt,()=>react(aunt,'wet'))},wetW(w){w.do=null;w.stop=3;jetOn(w,()=>react(w,'wet'))},
  reply(w,i){const d=w.do;if(d?.k!=='ask'||d.re)return;d.re=1;d.t=9;const c=d.c[i+1];say(MY,'你',c[0]);qn=[()=>{d.t=4;say(w,WL[w.i].name,c[1]);cnt('answered')}]},hi(w){if(w.do?.st)w.do.t=Math.max(w.do.t,6);else w.do=null;w.goal=null;w.stop=4;me('hi',()=>{w.stop=3;w.wave=2;wl(w,'hi')})},sell(w){if(w.do?.st)w.do.t=Math.max(w.do.t,7);else w.do=null;w.goal=null;w.stop=5;me('sell',()=>{w.stop=3;wl(w,'sell')})},
  pet(){cat.mode='roll';cat.mt=3.2;act('pet',2.9,()=>V(cat.x,.26,cat.z),.72);ach('cat');for(let i=0;i<14;i++)setTimeout(()=>noise(.09,140,.5,false,.5),i*170);setTimeout(()=>sp||au('cat'),900)},
