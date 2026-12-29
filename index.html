@@ -153,7 +153,7 @@ body.slo:before,body.slo:after{transform:none}body.slo #top,body.slo #joy,body.s
 <div id="dot"></div>
 <div id="top" hidden><button id="pls">植物</button><button id="ask">阿姨幫我挑</button><button id="mn">選單</button></div>
 <div id="joy" hidden><i></i></div>
-<div id="say" role="status"></div><i id="bdot"></i><div id="btip">再點一下畫面，按鍵就回來</div>
+<div id="say" role="status"></div><i id="bdot"></i>
 <button id="phb" hidden>拿起手機</button><div id="act"></div>
 <div id="zone" hidden></div>
 <div id="fix" hidden><button id="jp">跳</button><button id="sq">蹲</button><button id="sh">喊</button></div>
@@ -1224,8 +1224,8 @@ cv.addEventListener('pointerdown',e=>{if(!play)return;try{cv.setPointerCapture(e
 function ptDown(id,x,y,touch){const j=touch&&x<innerWidth*.45&&jid===null;pt[id]={x,y,j,x0:x,y0:y,t0:performance.now(),n:Object.keys(pt).length};if(j){jid=id;const s=$('joy').style;s.left=x+'px';s.top=y+'px';s.bottom='auto'}}
 cv.addEventListener('pointermove',e=>ptMove(e));function ptMove(e){const p=pt[e.pointerId];if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(p.j){const l=Math.hypot(dx,dy)||1,k=Math.min(l,50)/l;mv.x=dx*k/50;mv.y=dy*k/50;$('joy').firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}else{yaw-=dx*.0052;pitch=clamp(pitch-dy*.0045,-1.1,.8);p.x=e.clientX;p.y=e.clientY}}
 /* 點一下空白處：按鍵全部收起來，畫面乾淨好截圖；再點一下回來 */
-let BARE=false,bareN=0;function bare(v){BARE=v;document.body.classList.toggle('bare',v);if(v&&bareN++<2){const e=$('btip');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}if(!v&&!carry&&!held)can.visible=true}
-const up=e=>{const p=pt[e.pointerId];if(!p)return;if(e.type==='pointerup'&&play&&!busy()&&!ACT&&!DIV&&!p.n&&performance.now()-p.t0<240&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&!/phone/.test(document.body.className)){if(szP)szClose();else if(CAMM){const v=caq('.vf').getBoundingClientRect(),c=caq('.fc');c.style.left=e.clientX-v.left+'px';c.style.top=e.clientY-v.top+'px';c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}else bare(!BARE)}if(p.j){jid=null;mv.x=mv.y=0;$('joy').firstChild.style.transform=''}delete pt[e.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let BARE=false;/* 收起所有按鍵（點空白的功能已拿掉，程式留著） */function bare(v){BARE=v;document.body.classList.toggle('bare',v);if(!v&&!carry&&!held)can.visible=true}
+const up=e=>{const p=pt[e.pointerId];if(!p)return;if(e.type==='pointerup'&&play&&!busy()&&!ACT&&!DIV&&!p.n&&performance.now()-p.t0<240&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&!/phone/.test(document.body.className)){if(szP)szClose();else if(CAMM){const v=caq('.vf').getBoundingClientRect(),c=caq('.fc');c.style.left=e.clientX-v.left+'px';c.style.top=e.clientY-v.top+'px';c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}}if(p.j){jid=null;mv.x=mv.y=0;$('joy').firstChild.style.transform=''}delete pt[e.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.code]=1;if(!play||e.repeat||busy())return;if(e.code==='Space'){e.preventDefault();DO.jump()}if(e.code==='KeyC')DO.squat();if(ACT)return;if(e.code==='KeyE'&&B[0]&&pour<=0)B[0][1]();const n=/^Digit([1-9])$/.exec(e.code);if(n&&B[n[1]-1]&&pour<=0)B[n[1]-1][1]()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 if(matchMedia('(pointer:fine)').matches)$('hint').textContent='WASD 走路，滑鼠拖曳轉頭，空白鍵跳，C 蹲下。靠近東西會出現動作，按 1 到 9 執行。';
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix();can.scale.setScalar(.8);can.position.set(w<h?.17:.36,-.31,-.52)}
@@ -1324,7 +1324,7 @@ function hurtPose(o,dt,f){const r=o.R,y=o.g.rotation.y,F=V(Math.sin(y),0,Math.co
  if(o.fall>0)return;
  if(!r)return;const t=r.t;if(t<0)return;
  if(r.k==='jet'){const a=bmp(t,0,.14,1.25,1.6),q=Math.sin(clk*31),w=bmp(t,1.45,1.75,2.4,2.85);lean(.55*a+.05*q*a-.5*w);turnB(B('Head'),U,r.s*(.75+q*.12)*a);turnB(B('Head'),S,.18*a);turnB(B('Neck'),U,r.s*.3*a);
-  arm('R',[.18,-.05+q*.1,1],[-.5,.95+q*.12,.55],a);arm('L',[.18,.1-q*.1,1],[-.35,.8-q*.12,.75],a);turnB(B('R_Thigh'),S,-.28*a);turnB(B('L_Thigh'),S,.22*a);turnB(B('L_Calf'),S,-.3*a);
+  arm('R',[.18,-.05+q*.1,1],[-.5,.95+q*.12,.55],a);/* 手上提著籃子或袋子，那隻手就不舉起來 */if(o.bsk||o.hasBag)arm('L',[.32,-.93,-.12],[.22,-.95,.12],a);else arm('L',[.18,.1-q*.1,1],[-.35,.8-q*.12,.75],a);turnB(B('R_Thigh'),S,-.28*a);turnB(B('L_Thigh'),S,.22*a);turnB(B('L_Calf'),S,-.3*a);
   if(w>0){arm('R',[.25,-.35,.9],[-.45,.9+Math.sin(clk*17)*.25,.3],w);turnB(B('Head'),U,Math.sin(clk*27)*.5*w);if(Math.random()<w*.6){const n=Math.random()*6.28;wdrop(o.g.position.x+Math.cos(n)*.12,1.6,o.g.position.z+Math.sin(n)*.12,Math.cos(n)*2.2,.6,Math.sin(n)*2.2,.008,.5)}}
   if(a>.2){f.wow=q>0?1:.5;f.blink=1;f.smile=0;f.angry=.4}else if(w>.1){f.blink=1;f.angry=.9}else f.angry=1}
  else if(r.k==='bump'){const s=bmp(t,0,.07,.22,.6),q=Math.sin(clk*20);
