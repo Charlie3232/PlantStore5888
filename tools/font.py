@@ -4,7 +4,7 @@ import sys,re,io,base64
 from fontTools import subset
 from fontTools.ttLib import TTFont
 s=open('index.html').read();i=s.index('<div id="start">');j=s.index('<script src="catalog.js">')
-T=set(re.sub('<[^>]*>','',s[i:j]))|set(''.join(re.findall(r"show\([^,]+,'([^']+)'\)",s)))|set(''.join(re.findall(r"\$\('go'\)\.textContent='([^']+)'",s)))|set('開門中，。、！？（）…「」')|{chr(c) for c in range(32,127)}
+T=set(re.sub('<[^>]*>','',s[i:j]))|set(''.join(re.findall(r'WASD[^\'`]*',s)))|set(''.join(re.findall(r"show\([^,]+,'([^']+)'\)",s)))|set(''.join(re.findall(r"\$\('go'\)\.textContent='([^']+)'",s)))|set('開門中，。、！？（）…「」')|{chr(c) for c in range(32,127)}
 f=TTFont(sys.argv[1]);print('字型沒有的字：',[c for c in T if ord(c)>32 and ord(c) not in f.getBestCmap()])
 o=subset.Options();o.hinting=False;o.name_IDs=[0,1,2,3,4,6,13,14];o.notdef_outline=True
 z=subset.Subsetter(o);z.populate(unicodes=[ord(c) for c in T]);z.subset(f)
