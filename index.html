@@ -623,15 +623,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){SS?.cancel
 /* 沒人說話時阿姨自己找話講：同一件事念過就換話題，全部念完就安靜久一點 */
 const NAG=new Set;let nagW=13,nagN=0,nagP=false;L.dry=['渴到要報警了。','渴到葉子都在翻白眼了。','跟我託夢說要喝水。','乾到可以拿來點火了。'];
 function nag(){const o=[];for(const p of PLANTS){if(p.wet>60)NAG.delete(p.name+'渴');if(p===carry||stat(p)==='很舒服')continue;const dry=p.wet<45,k=dry?p.name+'渴':tipOf(p).slice(p.short.length);if(!NAG.has(k))o.push([p,dry,k])}
- nagP=!nagP;if(nagP&&o.length){const[p,dry,k]=pick(o);NAG.add(k);nagW=13;return au(dry?p.short+pk('dry'):tipOf(p))}
- const v=room(pos.z)===2&&!NAG.has('景')?(NAG.add('景'),'vista'):'idle';if(v==='idle'&&++nagN>=L.idle.length){nagN=0;nagW=50}else nagW=nagN>5?22:14;au(v)}
+ nagP=!nagP;if(nagP&&o.length){const[p,dry,k]=pick(o);NAG.add(k);nagW=21;return au(dry?p.short+pk('dry'):tipOf(p))}
+ const v=room(pos.z)===2&&!NAG.has('景')?(NAG.add('景'),'vista'):'idle';if(v==='idle'&&++nagN>=L.idle.length){nagN=0;nagW=50}else nagW=nagN>5?30:22;au(v)}
 const tipOf=p=>p.west?p.short+'耐曬，陽台可以放。':p.lv[0]>3?p.short+'要去曬太陽，不要關在屋裡。':p.lv.includes(4)?p.short+'放窗邊或半日照都可以啦。':p.short+(p.lv.includes(2)?'放客廳亮亮的地方就可以，不用曬到焦。':'放窗邊間接光就很好，不用曬到焦。');
 const MY={};let sp=null,spT=0,qn=[];const lastp={};
 const bagL={},pk=k=>{const a=L[k];let b=bagL[k];if(!b?.length){b=bagL[k]=mix(a);if(b.length>1&&b[b.length-1]===lastp[k])b.unshift(b.pop())}return lastp[k]=b.pop()};
 /* ---- 說話：每個人一個對話框，可以同時講；念到一半不會被切斷；大家音量一樣 ---- */
 const SAY=[];let ttsI=null;const isT=w=>SAY.some(i=>i.who===w&&i.on&&(i.st==='tts'||i.st==='mur')),dOf=w=>w===MY?0:Math.hypot(w.g.position.x-pos.x,w.g.position.z-pos.z),
- /* 講話的音量：越近越大聲；同時有好幾個人講話時，最靠近你的正常，其他人再小一點；隔著牆更小。自己講話永遠正常 */
- volOf=w=>{if(w===MY)return 1;const d=dOf(w),q=w.g.position,n=SAY.some(o=>o.on&&o.who!==w&&o.who!==MY&&(o.st==='tts'||o.st==='mur')&&dOf(o.who)<d-.05);return clamp(1.12-d*.085,w===aunt?.42:.22,1)*(n?.45:1)*(walled(q.x,q.z)?.6:1)};
+ /* 同一時間只有一個主角：在跟你講話的人和阿姨優先，再來是最靠近你的；主角講完才換人 */
+ talkers=()=>SAY.filter(o=>o.on&&o.who!==MY&&(o.st==='tts'||o.st==='mur')),mainI=()=>{let b=null,m=1e9;for(const o of talkers()){const s=dOf(o.who)-(o.who.do?.k==='ask'?4:o.who===aunt?2.5:0)-(o===mainL?1.5:0);if(s<m){m=s;b=o}}return mainL=b},
+ /* 主角：走遠或隔一道牆也只會變小一點，不會不見。其他人：退到背景 */
+ volOf=w=>{if(w===MY)return 1;const d=dOf(w),q=w.g.position,m=mainI(),wl0=walled(q.x,q.z),me=talkers().length&&SAY.some(o=>o.on&&o.who===MY&&o.st==='tts')?.6:1;return(!m||m.who===w?clamp(1.1-d*.045,.62,1)*(wl0?.75:1):clamp(.3-d*.025,.08,.24)*(wl0?.6:1))*me};let mainL=null;
 const est=t=>1+t.length*.23,rdT=t=>1.4+t.length*.14;
 /* 含糊的人聲：背景有人在講話，但聽不清楚字 */
 function murmur(who,n){if(!ac||mute||ac.state!=='running')return;const i=walkers.indexOf(who),f0=who===aunt?205:who===MY?125:[112,225,98,240][i]||150,t0=ac.currentTime+.02,g=ac.createGain();g.gain.value=volOf(who)*.19;g.connect(ac.destination);n=Math.min(n,22);const o=ac.createOscillator();o.type='sawtooth';const e=ac.createGain();e.gain.value=0;for(const[k,q,a]of[[0,5,1],[1,8,.55]]){const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=q;const m=ac.createGain();m.gain.value=a;e.connect(b).connect(m).connect(g);for(let j=0;j<n;j++){const v=pick([[720,1250],[460,1900],[320,2300],[500,950],[360,800]])[k];b.frequency.setTargetAtTime(v,t0+j*.19,.03)}}o.connect(e);for(let j=0;j<n;j++){const t=t0+j*.19;o.frequency.setTargetAtTime(f0*(.88+Math.random()*.3),t,.04);e.gain.setTargetAtTime(Math.random()<.1?.02:.5,t,.025);e.gain.setTargetAtTime(.03,t+.12,.03)}e.gain.setTargetAtTime(0,t0+n*.19,.04);o.start(t0);o.stop(t0+n*.19+.3)}
@@ -650,7 +652,7 @@ function voWarm(){if(!ac||!VOI||mute)return;const v=VOI.aunt?.m,q=[];for(const k
  for(const w in VOI)if(w!=='aunt')q.push(...VOI[w].m.values(),...VOI[w].q.map(x=>x[2]));if(v)q.push(...v.values());const u=[...new Set(q)];let n=0;const go=()=>{if(mute||n>=u.length)return;voRaw(u[n++]).catch(()=>{}).then(()=>setTimeout(go,n<30?20:220))};go();go()}
 /* 花市的吵雜聲：很多人在遠處講話，攤位最吵，屋內比較小聲 */
 let crw=null,crT=0;function crowdOn(){if(!VOICE_ON||!ac||crw)return;crw=ac.createGain();crw.gain.value=0;crw.connect(ac.destination);voGet('crowd').then(b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=.15;n.loopEnd=Math.min(b.duration-.05,24.15);n.connect(crw);n.start(0,.15)}).catch(()=>{crw=null})}
-function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.5,.14,.26][room(pos.z)]*(SAY.some(i=>i.src)?.6:1),ac.currentTime,.5)}
+function crowdVol(){if(crw)crw.gain.setTargetAtTime(mute||REEL?0:[.16,.06,.09][room(pos.z)]*(SAY.some(i=>i.src)?.45:1),ac.currentTime,.5)}
 function playVo(i,id){i.st='tts';i.t=0;i.max=est(i.txt)*1.7+4;let dead=0;const back=()=>{if(dead)return;dead=1;if(!SAY.includes(i))return;if(!vo)voices();if(!SS||!vo){i.st='mur';i.t=0;i.max=rdT(i.txt);murmur(i.who,i.txt.length)}else if(!ttsI)speakI(i);else i.st='wait'};const tm=setTimeout(back,1800);
  voGet(id).then(b=>{clearTimeout(tm);if(dead||!SAY.includes(i)||mute)return;dead=1;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=volOf(i.who);n.connect(g).connect(VB());i.src=n;i.gn=g;i.t=0;i.max=b.duration+1;n.onended=()=>{i.end=Math.min(i.end??9,.25)};n.start()}).catch(()=>{clearTimeout(tm);back()})}
 /* 人聲共用一條線：好幾個人一起講話時自動壓住，不會越疊越大聲 */
@@ -667,7 +669,7 @@ function sayStep(dt){adopt();for(const i of[...SAY]){/* 邊走邊講，音量跟
   if(i.end<=0||i.t>i.max){if(ttsI===i&&i.t>i.max)SS?.cancel();const r=i.q||[];dropI(i);const f=r.shift();if(f){qn=[];f();if(!qn.length)qn=r;adopt()}}}
  const A=SAY.filter(i=>i.on);sp=(A.find(i=>i.who===aunt||i.who===MY)||A.find(i=>dOf(i.who)<3.2))?.who||null;
  /* 對話框位置：近的先放，後面的往下讓 */
- const R=[];for(const i of A.sort((a,b)=>dOf(a.who)-dOf(b.who))){const e=i.el,d=dOf(i.who),k=i.who===MY?1:clamp(1.06-d*.035,.76,1),w=e.offsetWidth*k,h=e.offsetHeight*k;let x,y;if(i.who===MY){x=innerWidth/2;y=innerHeight*.52}else{tm2.copy(i.who.g.position);tm2.y=i.who.sy??2.02;tm2.applyMatrix4(cam.matrixWorldInverse);const beh=tm2.z>-.2,side=Math.sign(tm2.x)||1;tm2.applyMatrix4(cam.projectionMatrix);x=beh?(side>0?innerWidth:0):(tm2.x+1)/2*innerWidth;y=beh?90:(1-tm2.y)/2*innerHeight-h}x=clamp(x-w/2,10,Math.max(10,innerWidth-w-10));y=clamp(y,66,innerHeight*.56);for(let n=0;n<4;n++){const o=R.find(r=>x<r[0]+r[2]+4&&x+w>r[0]-4&&y<r[1]+r[3]+6&&y+h>r[1]-6);if(!o)break;y=o[1]+o[3]+8}R.push([x,y,w,h]);i.y=i.y===undefined?y:i.y+(y-i.y)*Math.min(1,dt*14);e.style.transform=`translate(${x}px,${i.y}px) scale(${k})`;e.style.opacity=i.who===MY?1:clamp(1.1-d*.045,.72,1)}}
+ const R=[];for(const i of A.sort((a,b)=>dOf(a.who)-dOf(b.who))){const e=i.el,d=dOf(i.who),k=i.who===MY?1:i===mainL||!mainL?clamp(1.06-d*.03,.84,1):.7,w=e.offsetWidth*k,h=e.offsetHeight*k;let x,y;if(i.who===MY){x=innerWidth/2;y=innerHeight*.52}else{tm2.copy(i.who.g.position);tm2.y=i.who.sy??2.02;tm2.applyMatrix4(cam.matrixWorldInverse);const beh=tm2.z>-.2,side=Math.sign(tm2.x)||1;tm2.applyMatrix4(cam.projectionMatrix);x=beh?(side>0?innerWidth:0):(tm2.x+1)/2*innerWidth;y=beh?90:(1-tm2.y)/2*innerHeight-h}x=clamp(x-w/2,10,Math.max(10,innerWidth-w-10));y=clamp(y,66,innerHeight*.56);for(let n=0;n<4;n++){const o=R.find(r=>x<r[0]+r[2]+4&&x+w>r[0]-4&&y<r[1]+r[3]+6&&y+h>r[1]-6);if(!o)break;y=o[1]+o[3]+8}R.push([x,y,w,h]);i.y=i.y===undefined?y:i.y+(y-i.y)*Math.min(1,dt*14);e.style.transform=`translate(${x}px,${i.y}px) scale(${k})`;e.style.opacity=i.who===MY||i===mainL?1:.42}}
 const pose=(n,t=2.2)=>{AU.pose=n;AU.pt=t};
 const POS={dive:'shock',dived:'point',dived2:'wag',vista:'point',match:'laugh',nomatch:'palm',ask:'point',size:'wag',deal:'wag',praise:'laugh',age:'point',drink:'laugh',massage:'laugh',thrown:'shock',smash:'shock',hit:'shock',wet:'shock',cash:'point',fish:'palm',burn:'palm',west:'palm',cold:'palm',bald:'shock',much:'shock',right:'laugh',win:'laugh',sit:'wag',sofa:'wag',shout:'wag',mad:'throw',slap:'laugh',none:'point',dim:'point',lift:'point',grab:'wag',trim:'wag',touch:'wag',first:'point'};
 const au=(k,keep)=>{cnt('au.'+k);if(!keep)qn=[];if(POS[k])pose(POS[k],3);say(aunt,'阿姨',L[k]?pk(k):k)};
@@ -795,15 +797,15 @@ const KIT=LOOKKIT(T,HATS,HEAD);let lkL=[];try{lkL=JSON.parse(localStorage.look||
 function dress(w,n){const i=walkers.indexOf(w),A=KIT.list[i];n??=pick(A.map((_,k)=>k).filter(k=>k!==lkL[i]));lkL[i]=w.lk=n;try{localStorage.look=JSON.stringify(lkL)}catch{}const c=A[n];KIT.look(w,i,c);WL[i].name=c.n;w.nb=c.nb;w.bsk=c.n==='菜籃媽媽';w.hasBag=!c.nb&&Math.random()<.35;w.bag.visible=w.hasBag;w.pot.clear();w.pot.visible=w.bought=false;w.age=0;ENV.dirty=1}
 walkers.forEach(w=>dress(w));
 let ambT=9;const nearP=w=>room(pos.z)===room(w.z)&&Math.hypot(w.x-pos.x,w.z-pos.z)<6.5,hv=V();
-const calm=()=>SAY.filter(i=>i.who!==aunt&&i.who!==MY).length<(VOI?2:1)&&!slip&&!busy();
+/* 有人在講話時，路人不會自己插嘴 */const calm=()=>!SAY.length&&!slip&&!busy();
 function crowdStep(dt){ambT-=dt;visitStep(dt);for(const w of walkers){w.age+=dt;w.dn-=dt;const d=w.do;if(w.fall>0||w.rage>0){w.do=null;w.goal=null;if(w.fall>0&&w.pot.visible){w.pot.visible=false;w.pot.clear();burst(w.x,.1,w.z,12,SOIL,2,1)}}
-  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='ask')askStep(w,d,dt);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?3.5:7;const buy=!w.bought&&!d.p.ex&&room(w.z)===0&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.bought=true;w.bagN=1;/* 裝袋提走，不直接黏在手上 */ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
+  if(d){d.t-=dt;w.stop=Math.max(w.stop,.2);if(d.k==='ask')askStep(w,d,dt);if(d.k==='look'&&!d.said&&d.t<d.T-1.1){d.said=1;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?6:8;const buy=!w.bought&&!d.p.ex&&room(w.z)===0&&Math.random()<.35;if(buy){say(w,WL[w.i].name,pick(WL[w.i].buy));qn=[()=>au('sold')];w.bought=true;w.bagN=1;/* 裝袋提走，不直接黏在手上 */ENV.dirty=1}else{say(w,WL[w.i].name,pick(WL[w.i].look).replace('{p}',d.p.short||d.p.name));if(Math.random()<.5)qn=[()=>au('retort')]}}}
    if(d.t<=0){if(w.do===d)w.do=null;w.dn=Math.max(w.dn,5+Math.random()*8);w.stop=0}}
   else if(w.dn<0&&w.stop<=0&&w.fall<=0&&play&&w.goal?.k!=='come'){w.dn=1.5;const o=walkers.find(q=>{const l=Math.hypot(q.x-w.x,q.z-w.z);return q!==w&&!q.do&&q.goal?.k!=='come'&&q.stop<=0&&q.fall<=0&&l<1.7&&l>.75&&room(q.z)===room(w.z)});
-   if(o&&Math.random()<.4){const T=7;w.do={k:'chat',t:T,T,o,a:1};o.do={k:'chat',t:T,T,o:w};w.goal=o.goal=null;w.dn=o.dn=25;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?4:8;const c=pick(CHAT);say(w,WL[w.i].name,c[0]);qn=[()=>say(o,WL[o.i].name,c[1]),...(c[2]&&room(AU.z)===room(w.z)?[()=>say(aunt,'阿姨',c[2])]:[])]}}}
+   if(o&&Math.random()<.4){const T=7;w.do={k:'chat',t:T,T,o,a:1};o.do={k:'chat',t:T,T,o:w};w.goal=o.goal=null;w.dn=o.dn=25;if(ambT<0&&nearP(w)&&calm()){ambT=VOI?7:9;const c=pick(CHAT);say(w,WL[w.i].name,c[0]);qn=[()=>say(o,WL[o.i].name,c[1]),...(c[2]&&room(AU.z)===room(w.z)?[()=>say(aunt,'阿姨',c[2])]:[])]}}}
   /* 衣服帽子一進來就決定，整場不換；剛買的袋子等你沒看著他才提在手上 */
   if(w.bagN){hv.set(w.x,1,w.z).applyMatrix4(cam.matrixWorldInverse);if(hv.z>1.2){w.bagN=0;if(!w.nb)w.hasBag=true}}
-  if(w.do?.k==='phone'&&!w.do.said){w.do.said=1;if(ambT<0&&nearP(w)&&calm()&&Math.random()<.5){ambT=VOI?3.5:7;say(w,WL[w.i].name,pick(PHONE))}}}}
+  if(w.do?.k==='phone'&&!w.do.said){w.do.said=1;if(ambT<0&&nearP(w)&&calm()&&Math.random()<.5){ambT=VOI?6:8;say(w,WL[w.i].name,pick(PHONE))}}}}
 const i0=w=>w.i||0;
 /* ---- 老闆的畫 ---- */
 const WORK=[];
