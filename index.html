@@ -683,7 +683,8 @@ const pose=(n,t=2.2)=>{AU.pose=n;AU.pt=t};
 const POS={dive:'shock',dived:'point',dived2:'wag',vista:'point',match:'laugh',nomatch:'palm',ask:'point',size:'wag',deal:'wag',praise:'laugh',age:'point',drink:'laugh',massage:'laugh',thrown:'shock',smash:'shock',hit:'shock',wet:'shock',cash:'point',fish:'palm',burn:'palm',west:'palm',cold:'palm',bald:'shock',much:'shock',right:'laugh',win:'laugh',sit:'wag',sofa:'wag',shout:'wag',mad:'throw',slap:'laugh',none:'point',dim:'point',lift:'point',grab:'wag',trim:'wag',touch:'wag',first:'point'};
 const au=(k,keep)=>{cnt('au.'+k);if(!keep)qn=[];if(POS[k])pose(POS[k],3);say(aunt,'阿姨',L[k]?pk(k):k)};
 const me=(k,...then)=>{qn=then;say(MY,'你',[].concat(ME[k]).length>1?pick(ME[k]):[].concat(ME[k])[0])};
-const wl=(w,k)=>say(w,WL[w.i].name,pick(WL[w.i][k]));
+/* wetq：被噴時照順序講，一次一句，講完從頭 */
+const wl=(w,k)=>{const q=k==='wet'&&WL[w.i].wetq;say(w,WL[w.i].name,q?q[(w.wq=(w.wq??-1)+1)%q.length]:pick(WL[w.i][k]))};
 walkers.forEach((w,i)=>{w.i=i;w.fall=0;w.wave=0;w.rage=0;w.g.rotation.order='YXZ'});
 const crowd=()=>{const w=walkers.filter(w=>w.fall<=0&&!w.do?.st&&Math.hypot(w.x-pos.x,w.z-pos.z)<7&&room(pos.z)===0);if(w.length){const a=pick(w);qn.push(()=>{a.stop=3;wl(a,'see')})}};
 
